@@ -1069,6 +1069,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick date & slot →'**
   String get pickDateAndSlot;
+
+  /// No description provided for @appTourReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'App tour'**
+  String get appTourReplay;
+
+  /// No description provided for @appTourReplaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk through every feature step-by-step'**
+  String get appTourReplaySub;
+
+  /// No description provided for @tourStepBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {current} OF {total}'**
+  String tourStepBadge(int current, int total);
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tour'**
+  String get tourSkip;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next →'**
+  String get tourNext;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it!'**
+  String get tourDone;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tourBack;
+
+  /// No description provided for @tourCustSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by symptom or service'**
+  String get tourCustSearchTitle;
+
+  /// No description provided for @tourCustSearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what went wrong (like \"leaking tap\" or \"AC\") for smart ranked suggestions and recent searches.'**
+  String get tourCustSearchBody;
+
+  /// No description provided for @tourCustRoomsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where it hurts'**
+  String get tourCustRoomsTitle;
+
+  /// No description provided for @tourCustRoomsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Kitchen, Bathroom, Living room, or Bedroom to jump straight to fixes for that room.'**
+  String get tourCustRoomsBody;
+
+  /// No description provided for @tourCustBagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select multiple services (+)'**
+  String get tourCustBagTitle;
+
+  /// No description provided for @tourCustBagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + on any card across rooms or categories to add jobs to your Job Bag. Each booked service still gets its own ticket for easy single cancellation.'**
+  String get tourCustBagBody;
+
+  /// No description provided for @tourCustTradesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by trade'**
+  String get tourCustTradesTitle;
+
+  /// No description provided for @tourCustTradesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch trade chips anytime to narrow services by Plumbing, Electrical, Home Cleaning, and more.'**
+  String get tourCustTradesBody;
+
+  /// No description provided for @tourCustBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect details & lock a slot'**
+  String get tourCustBookTitle;
+
+  /// No description provided for @tourCustBookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any card to check duration and price, then pick a date on the tape ruler and an open hourly slot. Taken slots appear hatched and locked.'**
+  String get tourCustBookBody;
+
+  /// No description provided for @tourCustJobsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track live progress or cancel'**
+  String get tourCustJobsTitle;
+
+  /// No description provided for @tourCustJobsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open My jobs to view every ticket\'s pipeline tracker (Requested → Approved → Scheduled → Fixed) or cancel pending jobs in one tap.'**
+  String get tourCustJobsBody;
+
+  /// No description provided for @tourAdminBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Dispatch Board'**
+  String get tourAdminBoardTitle;
+
+  /// No description provided for @tourAdminBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Split-flap counters show Pending, Approved, Done, Rejected, and Cancelled jobs at a glance. Tap any tile to open that filtered queue.'**
+  String get tourAdminBoardBody;
+
+  /// No description provided for @tourAdminRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your Rate Card'**
+  String get tourAdminRateTitle;
+
+  /// No description provided for @tourAdminRateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new services, update prices or durations, and toggle On shelf / Off shelf without breaking historical bookings.'**
+  String get tourAdminRateBody;
+
+  /// No description provided for @tourAdminJobsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to dispatch jobs'**
+  String get tourAdminJobsTitle;
+
+  /// No description provided for @tourAdminJobsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to approve or complete a booking, swipe left to reject, or tap the action buttons. Invalid status transitions are blocked.'**
+  String get tourAdminJobsBody;
+
+  /// No description provided for @tourAdminProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language & replay tour'**
+  String get tourAdminProfileTitle;
+
+  /// No description provided for @tourAdminProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me.'**
+  String get tourAdminProfileBody;
 }
 
 class _AppLocalizationsDelegate

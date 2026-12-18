@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/widgets/jobcard/tour_provider.dart';
 import 'package:serviflow/features/admin/presentation/admin_bookings_screen.dart';
 import 'package:serviflow/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:serviflow/features/admin/presentation/admin_services_screen.dart';
@@ -146,17 +147,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class _CustomerShell extends StatelessWidget {
+class _CustomerShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const _CustomerShell({required this.navigationShell});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final navKeys = ref.watch(tourNavKeysProvider);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
+        key: navKeys.customerNavBarKey,
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (idx) =>
             navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),
@@ -171,17 +174,19 @@ class _CustomerShell extends StatelessWidget {
   }
 }
 
-class _AdminShell extends StatelessWidget {
+class _AdminShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const _AdminShell({required this.navigationShell});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final navKeys = ref.watch(tourNavKeysProvider);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
+        key: navKeys.adminNavBarKey,
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (idx) =>
             navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),

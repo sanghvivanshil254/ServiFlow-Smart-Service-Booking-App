@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/validators.dart';
 import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
+import 'package:serviflow/core/widgets/jobcard/tour_provider.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
 import 'package:serviflow/features/profile/presentation/settings_provider.dart';
@@ -294,6 +296,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: jc.orangeTint,
+                  child: Icon(Icons.explore_outlined, color: jc.orange),
+                ),
+                title: Text(
+                  l10n.appTourReplay,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(l10n.appTourReplaySub),
+                trailing: Icon(Icons.chevron_right_rounded, color: jc.muted),
+                onTap: () {
+                  if (isAdmin) {
+                    ref.read(adminTourTriggerProvider.notifier).state++;
+                    GoRouter.maybeOf(context)?.go('/admin');
+                  } else {
+                    ref.read(customerTourTriggerProvider.notifier).state++;
+                    GoRouter.maybeOf(context)?.go('/home');
+                  }
+                },
               ),
             ),
             const SizedBox(height: 20),

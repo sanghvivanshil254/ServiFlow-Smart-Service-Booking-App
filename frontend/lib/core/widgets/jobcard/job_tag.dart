@@ -14,6 +14,7 @@ class JobTag extends StatelessWidget {
   final bool isSelected;
   final VoidCallback? onToggleSelect;
   final String? toggleSemanticLabel;
+  final Key? toggleKey;
 
   const JobTag({
     super.key,
@@ -26,6 +27,7 @@ class JobTag extends StatelessWidget {
     this.isSelected = false,
     this.onToggleSelect,
     this.toggleSemanticLabel,
+    this.toggleKey,
   });
 
   @override
@@ -65,6 +67,7 @@ class JobTag extends StatelessWidget {
                           height: 48,
                           child: Center(
                             child: AnimatedContainer(
+                              key: toggleKey,
                               duration: const Duration(milliseconds: 160),
                               width: 24,
                               height: 24,

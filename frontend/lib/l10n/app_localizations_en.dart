@@ -543,4 +543,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickDateAndSlot => 'Pick date & slot →';
+
+  @override
+  String get appTourReplay => 'App tour';
+
+  @override
+  String get appTourReplaySub => 'Walk through every feature step-by-step';
+
+  @override
+  String tourStepBadge(int current, int total) {
+    return 'STEP $current OF $total';
+  }
+
+  @override
+  String get tourSkip => 'Skip tour';
+
+  @override
+  String get tourNext => 'Next →';
+
+  @override
+  String get tourDone => 'Got it!';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourCustSearchTitle => 'Search by symptom or service';
+
+  @override
+  String get tourCustSearchBody =>
+      'Type what went wrong (like \"leaking tap\" or \"AC\") for smart ranked suggestions and recent searches.';
+
+  @override
+  String get tourCustRoomsTitle => 'Tap where it hurts';
+
+  @override
+  String get tourCustRoomsBody =>
+      'Pick Kitchen, Bathroom, Living room, or Bedroom to jump straight to fixes for that room.';
+
+  @override
+  String get tourCustBagTitle => 'Select multiple services (+)';
+
+  @override
+  String get tourCustBagBody =>
+      'Tap + on any card across rooms or categories to add jobs to your Job Bag. Each booked service still gets its own ticket for easy single cancellation.';
+
+  @override
+  String get tourCustTradesTitle => 'Filter by trade';
+
+  @override
+  String get tourCustTradesBody =>
+      'Switch trade chips anytime to narrow services by Plumbing, Electrical, Home Cleaning, and more.';
+
+  @override
+  String get tourCustBookTitle => 'Inspect details & lock a slot';
+
+  @override
+  String get tourCustBookBody =>
+      'Tap any card to check duration and price, then pick a date on the tape ruler and an open hourly slot. Taken slots appear hatched and locked.';
+
+  @override
+  String get tourCustJobsTitle => 'Track live progress or cancel';
+
+  @override
+  String get tourCustJobsBody =>
+      'Open My jobs to view every ticket\'s pipeline tracker (Requested → Approved → Scheduled → Fixed) or cancel pending jobs in one tap.';
+
+  @override
+  String get tourAdminBoardTitle => 'Live Dispatch Board';
+
+  @override
+  String get tourAdminBoardBody =>
+      'Split-flap counters show Pending, Approved, Done, Rejected, and Cancelled jobs at a glance. Tap any tile to open that filtered queue.';
+
+  @override
+  String get tourAdminRateTitle => 'Manage your Rate Card';
+
+  @override
+  String get tourAdminRateBody =>
+      'Add new services, update prices or durations, and toggle On shelf / Off shelf without breaking historical bookings.';
+
+  @override
+  String get tourAdminJobsTitle => 'Swipe to dispatch jobs';
+
+  @override
+  String get tourAdminJobsBody =>
+      'Swipe right to approve or complete a booking, swipe left to reject, or tap the action buttons. Invalid status transitions are blocked.';
+
+  @override
+  String get tourAdminProfileTitle => 'Theme, language & replay tour';
+
+  @override
+  String get tourAdminProfileBody =>
+      'Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me.';
 }

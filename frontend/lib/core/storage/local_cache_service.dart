@@ -117,4 +117,19 @@ class LocalCacheService {
     await _box?.delete(_bookingsKey);
     await _box?.delete(_seenStatusesKey);
   }
+
+  /// Defaults to `true` when Hive isn't opened (e.g. headless widget tests) so tests aren't blocked.
+  bool hasSeenTour(String role) {
+    final box = _box;
+    if (box == null) return true;
+    return box.get('tour_seen_$role') == '1';
+  }
+
+  Future<void> markTourSeen(String role) async {
+    await _box?.put('tour_seen_$role', '1');
+  }
+
+  Future<void> resetTourSeen(String role) async {
+    await _box?.delete('tour_seen_$role');
+  }
 }

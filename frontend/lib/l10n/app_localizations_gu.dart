@@ -542,4 +542,97 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get pickDateAndSlot => 'તારીખ અને સ્લોટ પસંદ કરો →';
+
+  @override
+  String get appTourReplay => 'એપ ટૂર';
+
+  @override
+  String get appTourReplaySub => 'દરેક ફીચર સ્ટેપ-બાય-સ્ટેપ સમજો';
+
+  @override
+  String tourStepBadge(int current, int total) {
+    return 'પગલું $current / $total';
+  }
+
+  @override
+  String get tourSkip => 'ટૂર છોડો';
+
+  @override
+  String get tourNext => 'આગળ →';
+
+  @override
+  String get tourDone => 'સમજાઈ ગયું!';
+
+  @override
+  String get tourBack => 'પાછળ';
+
+  @override
+  String get tourCustSearchTitle => 'સમસ્યા કે સેવા શોધો';
+
+  @override
+  String get tourCustSearchBody =>
+      '\"ટપકતો નળ\" કે \"AC\" જેવું કંઈ પણ લખો — તમને તરત જ સૂચનો અને જૂની શોધ દેખાશે.';
+
+  @override
+  String get tourCustRoomsTitle => 'રૂમ પ્રમાણે પસંદ કરો';
+
+  @override
+  String get tourCustRoomsBody =>
+      'રસોડું, બાથરૂમ, લિવિંગ રૂમ કે બેડરૂમ પર ટેપ કરો અને એ રૂમ માટેની સેવાઓ સીધી જુઓ.';
+
+  @override
+  String get tourCustBagTitle => 'એકસાથે વધુ સેવાઓ પસંદ કરો (+)';
+
+  @override
+  String get tourCustBagBody =>
+      'કોઈ પણ કાર્ડ પર + ટેપ કરીને તમારી જોબ બેગમાં ઉમેરો. બુકિંગ પછી દરેક કામની અલગ ટિકિટ બનશે જેથી એક કામ રદ કરવું સરળ રહે.';
+
+  @override
+  String get tourCustTradesTitle => 'કેટેગરી મુજબ ફિલ્ટર કરો';
+
+  @override
+  String get tourCustTradesBody =>
+      'પ્લમ્બિંગ, ઇલેક્ટ્રિકલ કે ક્લીનિંગ જેવી ચિપ્સ પર ટેપ કરીને જરૂરી સેવાઓ જલ્દી શોધો.';
+
+  @override
+  String get tourCustBookTitle => 'વિગતો જુઓ અને સ્લોટ લોક કરો';
+
+  @override
+  String get tourCustBookBody =>
+      'કોઈ પણ કાર્ડ ખોલી ભાવ અને સમય જુઓ, પછી તારીખ પટ્ટી અને ખાલી સ્લોટ પસંદ કરો. ભરાયેલા સ્લોટ BOOKED દેખાશે.';
+
+  @override
+  String get tourCustJobsTitle => 'લાઇવ ટ્રેકિંગ અને રદ સુવિધા';
+
+  @override
+  String get tourCustJobsBody =>
+      'મારા કામ ટેબમાં દરેક ટિકિટની લાઇવ સ્થિતિ જુઓ અથવા બાકી (Pending) બુકિંગ એક ટેપમાં રદ કરો.';
+
+  @override
+  String get tourAdminBoardTitle => 'લાઇવ ડિસ્પેચ બોર્ડ';
+
+  @override
+  String get tourAdminBoardBody =>
+      'અહીં બાકી, મંજૂર અને પૂર્ણ થયેલા કામના લાઇવ કાઉન્ટર દેખાય છે. કોઈ પણ કાઉન્ટર પર ટેપ કરીને સીધી એ યાદી ખોલો.';
+
+  @override
+  String get tourAdminRateTitle => 'રેટ કાર્ડ મેનેજ કરો';
+
+  @override
+  String get tourAdminRateBody =>
+      'નવી સેવાઓ ઉમેરો, ભાવ બદલો અથવા જૂના બુકિંગ તોડ્યા વગર સેવા ઓન/ઓફ શેલ્ફ કરો.';
+
+  @override
+  String get tourAdminJobsTitle => 'સ્વાઇપથી કામ મંજૂર કરો';
+
+  @override
+  String get tourAdminJobsBody =>
+      'મંજૂર કે પૂર્ણ કરવા કાર્ડ જમણી બાજુ સ્વાઇપ કરો અને નકારવા ડાબી બાજુ, અથવા નીચેના બટનો વાપરો.';
+
+  @override
+  String get tourAdminProfileTitle => 'થીમ, ભાષા અને ટૂર';
+
+  @override
+  String get tourAdminProfileBody =>
+      'ડે શિફ્ટ / નાઇટ શિફ્ટ, ગુજરાતી / અંગ્રેજી બદલો અથવા ગમે ત્યારે અહીંથી એપ ટૂર ફરી જુઓ.';
 }
