@@ -17,6 +17,7 @@ import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/pipeline_tracker.dart';
 import 'package:serviflow/core/widgets/jobcard/swipe_dispatch_card.dart';
 import 'package:serviflow/core/widgets/jobcard/tape_measure_date_strip.dart';
+import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
 import 'package:serviflow/features/admin/data/admin_repository.dart';
 import 'package:serviflow/features/admin/presentation/admin_bookings_screen.dart';
 import 'package:serviflow/features/admin/presentation/admin_dashboard_screen.dart';
@@ -57,6 +58,13 @@ class _InMemoryLocalCache extends LocalCacheService {
   List<Map<String, dynamic>> _services = [];
   final Map<String, Map<String, dynamic>> _details = {};
   List<String> _cats = [];
+  String _localeCode = 'en';
+
+  @override
+  Future<void> saveLocaleCode(String code) async => _localeCode = code;
+
+  @override
+  String getLocaleCode() => _localeCode;
 
   @override
   Future<void> saveSeenStatuses(Map<String, String> statuses) async =>
@@ -679,5 +687,49 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('TicketCard localizes booking date in Gujarati', (tester) async {
+    final s1 = _service('s1', 'Tap, Mixer & Leak Repair');
+    final b1 = _booking('69e21000aa00000000002a7f', 'pending', s1);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('gu'),
+        theme: AppTheme.light(locale: const Locale('gu')),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TicketCard(
+            booking: b1,
+            statusLabel: 'પેન્ડિંગ',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final expectedDate = Formatters.displayDate(b1.bookingDate, 'gu');
+    expect(find.textContaining(expectedDate), findsOneWidget);
+  });
+
+  test('NotificationService reads saved locale code and formats EN/GU status strings', () async {
+    final cache = _InMemoryLocalCache();
+    final svc = NotificationService(cache);
+
+    await cache.saveLocaleCode('en');
+    final en = await svc.buildLocalizedContent(
+      serviceTitle: 'Split AC Servicing',
+      newStatus: 'approved',
+    );
+    expect(en.title, 'Booking Approved');
+    expect(en.body, 'Your booking for Split AC Servicing is now Approved.');
+
+    await cache.saveLocaleCode('gu');
+    final gu = await svc.buildLocalizedContent(
+      serviceTitle: 'Split AC Servicing',
+      newStatus: 'approved',
+    );
+    expect(gu.title, 'કામની સ્થિતિ: મંજૂર');
+    expect(gu.body, 'તમારી Split AC Servicing બુકિંગ હવે મંજૂર છે.');
   });
 }

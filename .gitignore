@@ -19,6 +19,8 @@ frontend/.flutter-plugins-dependencies
 frontend/ios/Pods/
 frontend/android/.gradle/
 frontend/android/local.properties
+*.apk
+*.aab
 *.iml
 
 # IDE & OS

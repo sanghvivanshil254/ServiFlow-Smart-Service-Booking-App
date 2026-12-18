@@ -42,7 +42,7 @@ SEED_SERVICES = [
         "description": "Thorough deep cleaning of bedrooms, living areas, kitchen, and bathrooms using eco-friendly disinfectants.",
         "price": 1499.0,
         "duration_mins": 180,
-        "image_url": "https://images.unsplash.com/photo-1581578731548-c6464f3cc3b6?auto=format&fit=crop&w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=800&q=80",
     },
     {
         "title": "Bathroom & Kitchen Scrub",
@@ -212,13 +212,18 @@ async def seed(*, reset: bool = False, demo: bool = False) -> None:
             "description": svc["description"],
             "price": svc["price"],
             "duration_mins": svc["duration_mins"],
-            "image_url": svc["image_url"],
             "is_active": True,
         }
         update = (
-            {"$set": svc_fields, "$setOnInsert": {"created_at": now}}
+            {
+                "$set": {**svc_fields, "image_url": svc["image_url"]},
+                "$setOnInsert": {"created_at": now},
+            }
             if do_reset
-            else {"$setOnInsert": {**svc_fields, "created_at": now}}
+            else {
+                "$set": {"image_url": svc["image_url"]},
+                "$setOnInsert": {**svc_fields, "created_at": now},
+            }
         )
         await db.services.update_one({"title": svc["title"]}, update, upsert=True)
 

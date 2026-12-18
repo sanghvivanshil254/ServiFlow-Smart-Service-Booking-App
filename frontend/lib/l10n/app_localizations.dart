@@ -979,6 +979,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toolbox illustration'**
   String get toolboxSemanticsLabel;
+
+  /// No description provided for @notificationBookingStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {status}'**
+  String notificationBookingStatusTitle(String status);
+
+  /// No description provided for @notificationBookingStatusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking for {service} is now {status}.'**
+  String notificationBookingStatusBody(String service, String status);
 }
 
 class _AppLocalizationsDelegate

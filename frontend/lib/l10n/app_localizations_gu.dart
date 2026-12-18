@@ -475,4 +475,14 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get toolboxSemanticsLabel => 'ટૂલબોક્સ ચિત્ર';
+
+  @override
+  String notificationBookingStatusTitle(String status) {
+    return 'કામની સ્થિતિ: $status';
+  }
+
+  @override
+  String notificationBookingStatusBody(String service, String status) {
+    return 'તમારી $service બુકિંગ હવે $status છે.';
+  }
 }

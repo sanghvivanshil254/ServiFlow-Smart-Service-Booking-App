@@ -187,5 +187,18 @@
       "code": { "type": "String" }
     }
   },
-  "toolboxSemanticsLabel": "Toolbox illustration"
+  "toolboxSemanticsLabel": "Toolbox illustration",
+  "notificationBookingStatusTitle": "Booking {status}",
+  "@notificationBookingStatusTitle": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "notificationBookingStatusBody": "Your booking for {service} is now {status}.",
+  "@notificationBookingStatusBody": {
+    "placeholders": {
+      "service": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  }
 }

@@ -476,4 +476,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolboxSemanticsLabel => 'Toolbox illustration';
+
+  @override
+  String notificationBookingStatusTitle(String status) {
+    return 'Booking $status';
+  }
+
+  @override
+  String notificationBookingStatusBody(String service, String status) {
+    return 'Your booking for $service is now $status.';
+  }
 }

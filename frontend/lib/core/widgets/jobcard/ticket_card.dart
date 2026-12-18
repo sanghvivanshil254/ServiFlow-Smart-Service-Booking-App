@@ -32,6 +32,7 @@ class TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final jc = context.jobColors;
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
     final ticketCode = formatTicketNumber(booking.id);
     final statusColor = jc.paperObjectStatusColor(booking.status);
 
@@ -92,7 +93,7 @@ class TicketCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${Formatters.displayDate(booking.bookingDate)} · ${booking.timeSlot}',
+                '${Formatters.displayDate(booking.bookingDate, locale)} · ${booking.timeSlot}',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: jc.onPaperObject,

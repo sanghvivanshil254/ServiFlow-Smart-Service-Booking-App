@@ -147,5 +147,7 @@
   "serviceNumberFallback": "સેવા #{id}",
   "customerFallback": "ગ્રાહક",
   "barcodeSemanticLabel": "બારકોડ {code}",
-  "toolboxSemanticsLabel": "ટૂલબોક્સ ચિત્ર"
+  "toolboxSemanticsLabel": "ટૂલબોક્સ ચિત્ર",
+  "notificationBookingStatusTitle": "કામની સ્થિતિ: {status}",
+  "notificationBookingStatusBody": "તમારી {service} બુકિંગ હવે {status} છે."
 }
