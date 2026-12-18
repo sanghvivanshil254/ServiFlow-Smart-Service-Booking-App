@@ -1,0 +1,76 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:serviflow/core/network/dio_client.dart';
+import 'package:serviflow/core/storage/local_cache_service.dart';
+import 'package:serviflow/core/storage/secure_storage_service.dart';
+import 'package:serviflow/features/auth/data/auth_models.dart';
+import 'package:serviflow/features/auth/data/auth_repository.dart';
+
+final authProvider = AsyncNotifierProvider<AuthNotifier, AuthUser?>(
+  AuthNotifier.new,
+);
+
+class AuthNotifier extends AsyncNotifier<AuthUser?> {
+  @override
+  Future<AuthUser?> build() async {
+    ref.read(unauthorizedHandlerProvider.notifier).state = forceLogoutLocally;
+    final storage = ref.read(secureStorageProvider);
+    final token = await storage.readToken();
+    if (token == null || token.isEmpty) {
+      return null;
+    }
+    try {
+      return await ref.read(authRepositoryProvider).me();
+    } catch (_) {
+      await storage.clearToken();
+      return null;
+    }
+  }
+
+  Future<void> login({required String email, required String password}) async {
+    final repo = ref.read(authRepositoryProvider);
+    final session = await repo.login(email: email, password: password);
+    await ref.read(secureStorageProvider).saveToken(session.accessToken);
+    state = AsyncData(session.user);
+  }
+
+  Future<void> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final repo = ref.read(authRepositoryProvider);
+    final session = await repo.register(
+      name: name,
+      email: email,
+      phone: phone,
+      password: password,
+    );
+    await ref.read(secureStorageProvider).saveToken(session.accessToken);
+    state = AsyncData(session.user);
+  }
+
+  Future<void> updateProfile({
+    required String name,
+    required String phone,
+    String? password,
+  }) async {
+    final updated = await ref.read(authRepositoryProvider).updateProfile(
+          name: name,
+          phone: phone,
+          password: password,
+        );
+    state = AsyncData(updated);
+  }
+
+  Future<void> logout() async {
+    await ref.read(authRepositoryProvider).logout();
+    await forceLogoutLocally();
+  }
+
+  Future<void> forceLogoutLocally() async {
+    await ref.read(secureStorageProvider).clearToken();
+    await ref.read(localCacheProvider).clearUserSessionCaches();
+    state = const AsyncData(null);
+  }
+}
