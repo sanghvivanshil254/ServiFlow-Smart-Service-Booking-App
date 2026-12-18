@@ -160,5 +160,11 @@
   "fieldPriceInr": "Price (INR)",
   "fieldDurationMins": "Duration (mins)",
   "fieldImageUrl": "Image URL",
-  "fieldDescription": "Description"
+  "fieldDescription": "Description",
+  "specTrade": "TRADE",
+  "specDuration": "DURATION",
+  "specRate": "RATE",
+  "aboutThisJob": "JOB DETAILS",
+  "bookingSummaryLabel": "JOB SUMMARY",
+  "selectSlotButtonHint": "Pick a time slot to lock"
 }

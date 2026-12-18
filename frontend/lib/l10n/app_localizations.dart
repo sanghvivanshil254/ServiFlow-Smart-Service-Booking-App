@@ -883,6 +883,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Description'**
   String get fieldDescription;
+
+  /// No description provided for @specTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'TRADE'**
+  String get specTrade;
+
+  /// No description provided for @specDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'DURATION'**
+  String get specDuration;
+
+  /// No description provided for @specRate.
+  ///
+  /// In en, this message translates to:
+  /// **'RATE'**
+  String get specRate;
+
+  /// No description provided for @aboutThisJob.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB DETAILS'**
+  String get aboutThisJob;
+
+  /// No description provided for @bookingSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB SUMMARY'**
+  String get bookingSummaryLabel;
+
+  /// No description provided for @selectSlotButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time slot to lock'**
+  String get selectSlotButtonHint;
 }
 
 class _AppLocalizationsDelegate

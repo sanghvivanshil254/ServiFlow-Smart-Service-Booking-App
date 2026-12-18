@@ -130,5 +130,11 @@
   "fieldPriceInr": "ભાવ (₹)",
   "fieldDurationMins": "સમય (મિનિટ)",
   "fieldImageUrl": "ઇમેજ URL",
-  "fieldDescription": "વિગત"
+  "fieldDescription": "વિગત",
+  "specTrade": "શ્રેણી",
+  "specDuration": "સમયગાળો",
+  "specRate": "દર",
+  "aboutThisJob": "કામની વિગત",
+  "bookingSummaryLabel": "કામનો સારાંશ",
+  "selectSlotButtonHint": "સમય પસંદ કરો"
 }

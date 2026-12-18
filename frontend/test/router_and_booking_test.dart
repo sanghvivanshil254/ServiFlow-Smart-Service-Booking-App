@@ -90,12 +90,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final takenChip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, '10:00 AM (Booked)'),
-    );
-    expect(takenChip.onSelected, isNull);
+    expect(find.text('BOOKED'), findsOneWidget);
+    await tester.tap(find.text('09:00 AM'));
+    await tester.tap(find.text('10:00 AM'));
+    expect(tapped, isNull);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, '11:00 AM'));
+    await tester.tap(find.text('11:00 AM'));
     expect(tapped, '11:00 AM');
   });
 

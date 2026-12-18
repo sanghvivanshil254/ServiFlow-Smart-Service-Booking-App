@@ -1,6 +1,12 @@
 import 'package:intl/intl.dart';
 
 class Formatters {
+  /// Current calendar date in IST (`Asia/Kolkata`) to match backend validation.
+  static DateTime istToday() {
+    final ist = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+    return DateTime(ist.year, ist.month, ist.day);
+  }
+
   static String rupee(num amount) {
     final intVal = amount.round();
     return amount == intVal ? '₹$intVal' : '₹${amount.toStringAsFixed(2)}';
@@ -14,13 +20,20 @@ class Formatters {
   }
 
   static String apiDate(DateTime dt) => DateFormat('yyyy-MM-dd').format(dt);
-  static String shortDayLabel(DateTime dt) => DateFormat('EEE').format(dt);
-  static String shortDateLabel(DateTime dt) => DateFormat('d MMM').format(dt);
 
-  static String displayDate(String yyyyMmDd) {
+  static String shortDayLabel(DateTime dt, [String? locale]) =>
+      DateFormat('EEE', locale).format(dt);
+
+  static String shortDateLabel(DateTime dt, [String? locale]) =>
+      DateFormat('d MMM', locale).format(dt);
+
+  static String monthYearLabel(DateTime dt, [String? locale]) =>
+      DateFormat('MMM yyyy', locale).format(dt).toUpperCase();
+
+  static String displayDate(String yyyyMmDd, [String? locale]) {
     try {
       final dt = DateFormat('yyyy-MM-dd').parse(yyyyMmDd);
-      return DateFormat('EEE, d MMM yyyy').format(dt);
+      return DateFormat('EEE, d MMM yyyy', locale).format(dt);
     } catch (_) {
       return yyyyMmDd;
     }

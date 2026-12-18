@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/hatched_slot_chip.dart';
 import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
@@ -17,34 +18,75 @@ class SlotGrid extends StatelessWidget {
     required this.onSelect,
   });
 
+  static int _slotHour24(String timeSlot) {
+    final parts = timeSlot.trim().split(' ');
+    if (parts.length != 2) return 12;
+    final hm = parts[0].split(':');
+    final rawHour = int.tryParse(hm.first) ?? 12;
+    final isPm = parts[1].toUpperCase() == 'PM';
+    if (isPm && rawHour != 12) return rawHour + 12;
+    if (!isPm && rawHour == 12) return 0;
+    return rawHour;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: slots.map((slot) {
-        final isSelected = selectedSlot == slot.timeSlot;
-        final disabled = slot.isDisabled;
-        return ChoiceChip(
-          label: Text(
-            slot.taken ? '${slot.timeSlot} (${l10n.takenLabel})' : slot.timeSlot,
-            style: TextStyle(
-              decoration: slot.taken ? TextDecoration.lineThrough : null,
-              color: disabled
-                  ? Theme.of(context).disabledColor
-                  : (isSelected ? Colors.white : null),
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+    final jc = context.jobColors;
+    final morning = <SlotStatus>[];
+    final afternoon = <SlotStatus>[];
+    final evening = <SlotStatus>[];
+
+    for (final slot in slots) {
+      final h = _slotHour24(slot.timeSlot);
+      if (h < 12) {
+        morning.add(slot);
+      } else if (h < 15) {
+        afternoon.add(slot);
+      } else {
+        evening.add(slot);
+      }
+    }
+
+    final sections = <(String, List<SlotStatus>)>[
+      if (morning.isNotEmpty) (l10n.periodMorning, morning),
+      if (afternoon.isNotEmpty) (l10n.periodAfternoon, afternoon),
+      if (evening.isNotEmpty) (l10n.periodEvening, evening),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < sections.length; i++) ...[
+          if (i > 0) const SizedBox(height: 16),
+          Text(
+            sections[i].$1,
+            style: AppTheme.mono(
+              context,
+              fontSize: 11.5,
+              color: jc.muted,
+              letterSpacing: 1.0,
             ),
           ),
-          selected: isSelected && !disabled,
-          selectedColor: AppColors.primary,
-          backgroundColor: disabled
-              ? Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-              : null,
-          onSelected: disabled ? null : (_) => onSelect(slot.timeSlot),
-        );
-      }).toList(),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 14,
+            children: sections[i].$2.map((slot) {
+              final disabled = slot.isDisabled;
+              final isSelected = selectedSlot == slot.timeSlot && !disabled;
+              return HatchedSlotChip(
+                label: slot.timeSlot,
+                takenStampLabel: l10n.takenLabel.toUpperCase(),
+                taken: slot.taken,
+                isPast: slot.isPast,
+                selected: isSelected,
+                onTap: disabled ? null : () => onSelect(slot.timeSlot),
+              );
+            }).toList(),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -424,4 +424,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDescription => 'Description';
+
+  @override
+  String get specTrade => 'TRADE';
+
+  @override
+  String get specDuration => 'DURATION';
+
+  @override
+  String get specRate => 'RATE';
+
+  @override
+  String get aboutThisJob => 'JOB DETAILS';
+
+  @override
+  String get bookingSummaryLabel => 'JOB SUMMARY';
+
+  @override
+  String get selectSlotButtonHint => 'Pick a time slot to lock';
 }

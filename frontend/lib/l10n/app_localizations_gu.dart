@@ -423,4 +423,22 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get fieldDescription => 'વિગત';
+
+  @override
+  String get specTrade => 'શ્રેણી';
+
+  @override
+  String get specDuration => 'સમયગાળો';
+
+  @override
+  String get specRate => 'દર';
+
+  @override
+  String get aboutThisJob => 'કામની વિગત';
+
+  @override
+  String get bookingSummaryLabel => 'કામનો સારાંશ';
+
+  @override
+  String get selectSlotButtonHint => 'સમય પસંદ કરો';
 }
