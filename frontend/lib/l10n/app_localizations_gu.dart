@@ -441,4 +441,16 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get selectSlotButtonHint => 'સમય પસંદ કરો';
+
+  @override
+  String get workerIdHeader => 'ઓળખ કાર્ડ';
+
+  @override
+  String get profileEditHeader => 'સંપર્ક વિગતો';
+
+  @override
+  String get roleCustomer => 'ગ્રાહક';
+
+  @override
+  String get roleAdmin => 'એડમિન';
 }

@@ -19,6 +19,8 @@ Copy-Item .env.example .env
 Update `JWT_SECRET` in `.env` before sharing or deploying.
 
 ### Seed Sample Data
+> **Warning (Development Only):** `python seed.py --reset` and `python seed.py --demo` **permanently delete all bookings and all non-demo customer accounts** in the configured database. Only run those flags in local development or demo environments — never against a production database.
+
 Creates 1 admin, 2 demo customers, and 12 services across 6 categories:
 
 ```powershell

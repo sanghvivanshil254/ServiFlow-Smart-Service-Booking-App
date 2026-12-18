@@ -166,5 +166,9 @@
   "specRate": "RATE",
   "aboutThisJob": "JOB DETAILS",
   "bookingSummaryLabel": "JOB SUMMARY",
-  "selectSlotButtonHint": "Pick a time slot to lock"
+  "selectSlotButtonHint": "Pick a time slot to lock",
+  "workerIdHeader": "JOB BOOK ID",
+  "profileEditHeader": "CONTACT DETAILS",
+  "roleCustomer": "CUSTOMER",
+  "roleAdmin": "ADMIN"
 }

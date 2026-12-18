@@ -442,4 +442,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectSlotButtonHint => 'Pick a time slot to lock';
+
+  @override
+  String get workerIdHeader => 'JOB BOOK ID';
+
+  @override
+  String get profileEditHeader => 'CONTACT DETAILS';
+
+  @override
+  String get roleCustomer => 'CUSTOMER';
+
+  @override
+  String get roleAdmin => 'ADMIN';
 }

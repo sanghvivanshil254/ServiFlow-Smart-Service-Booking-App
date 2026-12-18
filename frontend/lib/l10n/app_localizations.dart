@@ -919,6 +919,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a time slot to lock'**
   String get selectSlotButtonHint;
+
+  /// No description provided for @workerIdHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB BOOK ID'**
+  String get workerIdHeader;
+
+  /// No description provided for @profileEditHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTACT DETAILS'**
+  String get profileEditHeader;
+
+  /// No description provided for @roleCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'CUSTOMER'**
+  String get roleCustomer;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'ADMIN'**
+  String get roleAdmin;
 }
 
 class _AppLocalizationsDelegate

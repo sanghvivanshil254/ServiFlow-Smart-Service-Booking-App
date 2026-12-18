@@ -136,5 +136,9 @@
   "specRate": "દર",
   "aboutThisJob": "કામની વિગત",
   "bookingSummaryLabel": "કામનો સારાંશ",
-  "selectSlotButtonHint": "સમય પસંદ કરો"
+  "selectSlotButtonHint": "સમય પસંદ કરો",
+  "workerIdHeader": "ઓળખ કાર્ડ",
+  "profileEditHeader": "સંપર્ક વિગતો",
+  "roleCustomer": "ગ્રાહક",
+  "roleAdmin": "એડમિન"
 }
