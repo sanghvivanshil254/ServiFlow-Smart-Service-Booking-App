@@ -39,8 +39,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
       _passwordCtrl.clear();
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated')),
+          SnackBar(content: Text(l10n.profileUpdated)),
         );
       }
     } catch (e) {
@@ -125,21 +126,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     TextFormField(
                       controller: _nameCtrl,
                       decoration: InputDecoration(labelText: l10n.nameLabel),
-                      validator: (v) => Validators.requiredField(v, label: l10n.nameLabel),
+                      validator: (v) =>
+                          Validators.requiredField(v, label: l10n.nameLabel, l10n: l10n),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(labelText: l10n.phoneLabel),
-                      validator: Validators.phone,
+                      validator: (v) => Validators.phone(v, l10n: l10n),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _passwordCtrl,
                       obscureText: true,
                       decoration: InputDecoration(labelText: l10n.newPasswordOptionalLabel),
-                      validator: (v) => Validators.password(v, optional: true),
+                      validator: (v) => Validators.password(v, optional: true, l10n: l10n),
                     ),
                     const SizedBox(height: 16),
                     FilledButton(

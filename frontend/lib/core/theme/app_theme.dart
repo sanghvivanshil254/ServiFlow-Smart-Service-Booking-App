@@ -213,6 +213,7 @@ class AppTheme {
   }) {
     final jc = context.jobColors;
     final locale = Localizations.maybeLocaleOf(context);
+    final isGu = locale?.languageCode == 'gu';
     final clampedWeight =
         fontWeight.value >= FontWeight.w500.value ? FontWeight.w500 : FontWeight.w400;
     return GoogleFonts.dmMono(
@@ -223,33 +224,46 @@ class AppTheme {
       decoration: decoration,
     ).copyWith(
       fontFamilyFallback: gujaratiFallback(locale),
+      height: isGu ? 1.35 : null,
     );
   }
 
-  static TextTheme _applyFallback(TextTheme theme, List<String>? fallback) {
-    if (fallback == null) return theme;
-    TextStyle? add(TextStyle? s) => s?.copyWith(fontFamilyFallback: fallback);
+  static TextTheme _applyFallback(
+    TextTheme theme,
+    List<String>? fallback, {
+    bool isGujarati = false,
+  }) {
+    if (fallback == null && !isGujarati) return theme;
+    TextStyle? adjust(TextStyle? s) {
+      if (s == null) return null;
+      return s.copyWith(
+        fontFamilyFallback: fallback ?? s.fontFamilyFallback,
+        height: isGujarati ? (s.height != null && s.height! > 1.35 ? s.height : 1.35) : s.height,
+      );
+    }
+
     return theme.copyWith(
-      displayLarge: add(theme.displayLarge),
-      displayMedium: add(theme.displayMedium),
-      displaySmall: add(theme.displaySmall),
-      headlineLarge: add(theme.headlineLarge),
-      headlineMedium: add(theme.headlineMedium),
-      headlineSmall: add(theme.headlineSmall),
-      titleLarge: add(theme.titleLarge),
-      titleMedium: add(theme.titleMedium),
-      titleSmall: add(theme.titleSmall),
-      bodyLarge: add(theme.bodyLarge),
-      bodyMedium: add(theme.bodyMedium),
-      bodySmall: add(theme.bodySmall),
-      labelLarge: add(theme.labelLarge),
-      labelMedium: add(theme.labelMedium),
-      labelSmall: add(theme.labelSmall),
+      displayLarge: adjust(theme.displayLarge),
+      displayMedium: adjust(theme.displayMedium),
+      displaySmall: adjust(theme.displaySmall),
+      headlineLarge: adjust(theme.headlineLarge),
+      headlineMedium: adjust(theme.headlineMedium),
+      headlineSmall: adjust(theme.headlineSmall),
+      titleLarge: adjust(theme.titleLarge),
+      titleMedium: adjust(theme.titleMedium),
+      titleSmall: adjust(theme.titleSmall),
+      bodyLarge: adjust(theme.bodyLarge),
+      bodyMedium: adjust(theme.bodyMedium),
+      bodySmall: adjust(theme.bodySmall),
+      labelLarge: adjust(theme.labelLarge),
+      labelMedium: adjust(theme.labelMedium),
+      labelSmall: adjust(theme.labelSmall),
     );
   }
 
   static ThemeData _build(Brightness brightness, {Locale? locale}) {
     final isDark = brightness == Brightness.dark;
+    final isGu = locale?.languageCode == 'gu';
     final tokens = isDark ? JobCardColors.dark : JobCardColors.light;
     final fallback = gujaratiFallback(locale);
 
@@ -268,12 +282,15 @@ class AppTheme {
       outlineVariant: tokens.hairline,
     );
 
-    final baseTextTheme = ThemeData(brightness: brightness).textTheme;
+    final baseTextTheme = ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+    ).textTheme;
     final grotesk = GoogleFonts.bricolageGrotesqueTextTheme(baseTextTheme).apply(
       bodyColor: tokens.ink,
       displayColor: tokens.ink,
     );
-    final textTheme = _applyFallback(grotesk, fallback);
+    final textTheme = _applyFallback(grotesk, fallback, isGujarati: isGu);
     final pillShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(22));
 
     return ThemeData(
@@ -289,7 +306,9 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
+        titleTextStyle: (textTheme.titleLarge ?? const TextStyle()).copyWith(
+          fontSize: 22,
+          height: isGu ? 1.35 : 1.25,
           fontWeight: FontWeight.w700,
           color: tokens.ink,
         ),
@@ -392,6 +411,8 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelSmall?.copyWith(
+            fontSize: 12,
+            height: isGu ? 1.38 : 1.25,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? tokens.ink : tokens.muted,
           );
@@ -443,6 +464,11 @@ class AppTheme {
           selectedBackgroundColor: tokens.orangeTint,
           selectedForegroundColor: tokens.ink,
           foregroundColor: tokens.muted,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          textStyle: textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            height: isGu ? 1.35 : 1.2,
+          ),
           side: BorderSide(color: tokens.cardBorder, width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
