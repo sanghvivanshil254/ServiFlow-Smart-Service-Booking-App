@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to book trusted home services'**
+  /// **'Sign in to your job book'**
   String get loginSubtitle;
 
   /// No description provided for @registerTitle.
@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join ServiFlow in seconds'**
+  /// **'Open your job book in seconds'**
   String get registerSubtitle;
 
   /// No description provided for @emailLabel.
@@ -203,31 +203,37 @@ abstract class AppLocalizations {
   /// No description provided for @navBookings.
   ///
   /// In en, this message translates to:
-  /// **'Bookings'**
+  /// **'My jobs'**
   String get navBookings;
 
   /// No description provided for @navProfile.
   ///
   /// In en, this message translates to:
-  /// **'Profile'**
+  /// **'Me'**
   String get navProfile;
 
   /// No description provided for @navDashboard.
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Board'**
   String get navDashboard;
 
   /// No description provided for @navServices.
   ///
   /// In en, this message translates to:
-  /// **'Services'**
+  /// **'Rate card'**
   String get navServices;
+
+  /// No description provided for @navAdminJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get navAdminJobs;
 
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search services (e.g. AC, plumbing)...'**
+  /// **'leaking tap, fan noise...'**
   String get searchHint;
 
   /// No description provided for @recentSearches.
@@ -251,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookNow.
   ///
   /// In en, this message translates to:
-  /// **'Book Now'**
+  /// **'Book now'**
   String get bookNow;
 
   /// No description provided for @confirmBooking.
@@ -293,19 +299,19 @@ abstract class AppLocalizations {
   /// No description provided for @bookingConfirmedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Booking Confirmed!'**
+  /// **'Your job card'**
   String get bookingConfirmedTitle;
 
   /// No description provided for @bookingConfirmedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your request is pending admin approval.'**
+  /// **'Dispatcher is reviewing'**
   String get bookingConfirmedSubtitle;
 
   /// No description provided for @viewBookings.
   ///
   /// In en, this message translates to:
-  /// **'View My Bookings'**
+  /// **'Track this job'**
   String get viewBookings;
 
   /// No description provided for @tabUpcoming.
@@ -401,37 +407,37 @@ abstract class AppLocalizations {
   /// No description provided for @emptyServices.
   ///
   /// In en, this message translates to:
-  /// **'No services found'**
+  /// **'Toolbox is empty. Nothing broken yet, touch wood.'**
   String get emptyServices;
 
   /// No description provided for @emptyBookings.
   ///
   /// In en, this message translates to:
-  /// **'No bookings in this tab'**
+  /// **'Toolbox is empty. No jobs in this tab yet.'**
   String get emptyBookings;
 
   /// No description provided for @appearanceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Appearance'**
+  /// **'Shift Theme'**
   String get appearanceTitle;
 
   /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'Auto'**
   String get themeSystem;
 
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
-  /// **'Light'**
+  /// **'Day shift'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
-  /// **'Dark'**
+  /// **'Night shift'**
   String get themeDark;
 
   /// No description provided for @languageTitle.
@@ -443,19 +449,19 @@ abstract class AppLocalizations {
   /// No description provided for @adminDashboardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Admin Dashboard'**
+  /// **'Dispatch Board'**
   String get adminDashboardTitle;
 
   /// No description provided for @manageServicesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Services Manager'**
+  /// **'Rate card'**
   String get manageServicesTitle;
 
   /// No description provided for @manageBookingsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bookings Manager'**
+  /// **'Jobs'**
   String get manageBookingsTitle;
 
   /// No description provided for @approveAction.
@@ -479,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @addService.
   ///
   /// In en, this message translates to:
-  /// **'Add Service'**
+  /// **'New service'**
   String get addService;
 
   /// No description provided for @editService.
@@ -497,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @inactiveBadge.
   ///
   /// In en, this message translates to:
-  /// **'Inactive'**
+  /// **'OFF SHELF'**
   String get inactiveBadge;
 
   /// No description provided for @slotTakenError.
@@ -511,6 +517,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot reach server. Check your connection and try again.'**
   String get cannotReachServer;
+
+  /// No description provided for @valFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is required'**
+  String valFieldRequired(String label);
+
+  /// No description provided for @valEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required'**
+  String get valEmailRequired;
+
+  /// No description provided for @valEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get valEmailInvalid;
+
+  /// No description provided for @valPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
+  String get valPasswordRequired;
+
+  /// No description provided for @valPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters including a number'**
+  String get valPasswordRule;
+
+  /// No description provided for @valPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number must be exactly 10 digits'**
+  String get valPhoneInvalid;
+
+  /// No description provided for @valPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} must be greater than 0'**
+  String valPositiveNumber(String label);
+
+  /// No description provided for @valPositiveInt.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} must be a positive whole number'**
+  String valPositiveInt(String label);
+
+  /// No description provided for @valAddressMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a complete service address (min 5 characters)'**
+  String get valAddressMin;
+
+  /// No description provided for @valDescriptionMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at least 5 characters'**
+  String get valDescriptionMin;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// No description provided for @deactivateConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate \"{title}\"? Past bookings remain intact.'**
+  String deactivateConfirmBody(String title);
+
+  /// No description provided for @notePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {notes}'**
+  String notePrefix(String notes);
+
+  /// No description provided for @noServicesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No services match \"{query}\"'**
+  String noServicesMatch(String query);
+
+  /// No description provided for @toolboxEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toolbox is empty. Nothing broken yet, touch wood.'**
+  String get toolboxEmptyTitle;
+
+  /// No description provided for @jobCardHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB CARD'**
+  String get jobCardHeader;
+
+  /// No description provided for @whenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WHEN'**
+  String get whenLabel;
+
+  /// No description provided for @whereLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE'**
+  String get whereLabel;
+
+  /// No description provided for @showToPro.
+  ///
+  /// In en, this message translates to:
+  /// **'SHOW THIS TO YOUR PRO'**
+  String get showToPro;
+
+  /// No description provided for @dispatcherReviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatcher is reviewing'**
+  String get dispatcherReviewing;
+
+  /// No description provided for @trackThisJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Track this job'**
+  String get trackThisJob;
+
+  /// No description provided for @backHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back home'**
+  String get backHome;
+
+  /// No description provided for @pipelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the job'**
+  String get pipelineTitle;
+
+  /// No description provided for @stageRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get stageRequested;
+
+  /// No description provided for @stageDispatcherApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatcher approved'**
+  String get stageDispatcherApproved;
+
+  /// No description provided for @stageScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro scheduled'**
+  String get stageScheduled;
+
+  /// No description provided for @stageFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get stageFixed;
+
+  /// No description provided for @stageRateYourPro.
+  ///
+  /// In en, this message translates to:
+  /// **'RATE YOUR PRO'**
+  String get stageRateYourPro;
+
+  /// No description provided for @cancelOnlyPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel is only possible while pending'**
+  String get cancelOnlyPendingHint;
+
+  /// No description provided for @greetingNamaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste, {name}'**
+  String greetingNamaste(String name);
+
+  /// No description provided for @homeHeadlineLead.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s broken'**
+  String get homeHeadlineLead;
+
+  /// No description provided for @homeHeadlineAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'at home today?'**
+  String get homeHeadlineAccent;
+
+  /// No description provided for @orTapRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'OR TAP THE ROOM'**
+  String get orTapRoom;
+
+  /// No description provided for @quickJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK JOBS'**
+  String get quickJobs;
+
+  /// No description provided for @browseByTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by trade'**
+  String get browseByTrade;
+
+  /// No description provided for @pickWhatsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what\'s going wrong'**
+  String get pickWhatsWrong;
+
+  /// No description provided for @fixesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} FIXES'**
+  String fixesCount(int count);
+
+  /// No description provided for @roomKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
+  String get roomKitchen;
+
+  /// No description provided for @roomBathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathroom'**
+  String get roomBathroom;
+
+  /// No description provided for @roomLiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Living room'**
+  String get roomLiving;
+
+  /// No description provided for @roomBedroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedroom'**
+  String get roomBedroom;
+
+  /// No description provided for @allRoomsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'All rooms'**
+  String get allRoomsBack;
+
+  /// No description provided for @whenProCome.
+  ///
+  /// In en, this message translates to:
+  /// **'When can the pro come by?'**
+  String get whenProCome;
+
+  /// No description provided for @whereProCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should the pro come?'**
+  String get whereProCome;
+
+  /// No description provided for @periodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'MORNING'**
+  String get periodMorning;
+
+  /// No description provided for @periodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'AFTERNOON'**
+  String get periodAfternoon;
+
+  /// No description provided for @periodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'EVENING'**
+  String get periodEvening;
+
+  /// No description provided for @lockSlotCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {date} · {time} →'**
+  String lockSlotCta(String date, String time);
+
+  /// No description provided for @selectSlotFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time slot first'**
+  String get selectSlotFirst;
+
+  /// No description provided for @dispatchBoardHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'DISPATCH BOARD'**
+  String get dispatchBoardHeader;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SWIPE → APPROVE · ← REJECT'**
+  String get swipeHint;
+
+  /// No description provided for @swipeCompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SWIPE → COMPLETE · ← REJECT'**
+  String get swipeCompleteHint;
+
+  /// No description provided for @rateCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s on your shelf'**
+  String get rateCardSubtitle;
+
+  /// No description provided for @onShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'ON SHELF'**
+  String get onShelf;
+
+  /// No description provided for @offShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF SHELF'**
+  String get offShelf;
+
+  /// No description provided for @fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// No description provided for @fieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// No description provided for @fieldPriceInr.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (INR)'**
+  String get fieldPriceInr;
+
+  /// No description provided for @fieldDurationMins.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (mins)'**
+  String get fieldDurationMins;
+
+  /// No description provided for @fieldImageUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Image URL'**
+  String get fieldImageUrl;
+
+  /// No description provided for @fieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
 }
 
 class _AppLocalizationsDelegate
