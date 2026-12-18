@@ -215,16 +215,16 @@ void main() {
     expect(roomKey, 'kitchen');
   });
 
-  testWidgets('Night shift theme uses warm workbench and cream kraft paper objects',
+  testWidgets('Night shift theme uses Deep Teal-Slate dark workbench and lifted status colours',
       (tester) async {
-    expect(JobCardColors.dark.paper, const Color(0xFF181410));
-    expect(JobCardColors.dark.card, const Color(0xFF231D17));
-    expect(JobCardColors.dark.raisedSurface, const Color(0xFF2E261E));
-    expect(JobCardColors.dark.paperObject, const Color(0xFFE9DCC3));
-    expect(JobCardColors.dark.onPaperObject, const Color(0xFF1B1F3B));
-    expect(JobCardColors.dark.onOrange, const Color(0xFF181410));
-    expect(JobCardColors.dark.statusColor('pending'), const Color(0xFFF2A33A));
-    expect(JobCardColors.dark.paperObjectStatusColor('pending'), const Color(0xFFD97706));
+    expect(JobCardColors.dark.paper, const Color(0xFF0C1416));
+    expect(JobCardColors.dark.card, const Color(0xFF142226));
+    expect(JobCardColors.dark.raisedSurface, const Color(0xFF192B30));
+    expect(JobCardColors.dark.paperObject, const Color(0xFF142226));
+    expect(JobCardColors.dark.onPaperObject, const Color(0xFFF1F7F7));
+    expect(JobCardColors.dark.onOrange, const Color(0xFF0C1416));
+    expect(JobCardColors.dark.statusColor('pending'), const Color(0xFFF59E0B));
+    expect(JobCardColors.dark.paperObjectStatusColor('pending'), const Color(0xFFF59E0B));
 
     await tester.pumpWidget(
       _wrap(

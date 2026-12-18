@@ -22,7 +22,7 @@ class WorkLampBackground extends StatelessWidget {
                   center: const Alignment(0, -1.05),
                   radius: 1.05,
                   colors: [
-                    jc.orange.withValues(alpha: 0.06),
+                    jc.blueprintBlue.withValues(alpha: 0.045),
                     Colors.transparent,
                   ],
                 ),

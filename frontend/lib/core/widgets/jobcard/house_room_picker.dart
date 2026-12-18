@@ -61,7 +61,7 @@ class HouseRoomPicker extends StatelessWidget {
                 skylightGlass: Color.lerp(
                   jc.blueprintBlue,
                   jc.card,
-                  isDark ? 0.42 : 0.78,
+                  isDark ? 0.18 : 0.78,
                 )!,
                 eaveOverhang: _eaveOverhang,
                 isDark: isDark,

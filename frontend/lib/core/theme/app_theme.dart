@@ -15,24 +15,21 @@ class AppColors {
   static const Color hairlineLight = Color(0xFFD9CDB8);
   static const Color orangeTintLight = Color(0xFFFFD9C2);
 
-  // Dark "Night shift" warm workshop tokens
-  static const Color nightBg = Color(0xFF181410);
-  static const Color nightCard = Color(0xFF231D17);
-  static const Color nightRaised = Color(0xFF2E261E);
-  static const Color nightPaperText = Color(0xFFF3EBDD);
-  static const Color nightHairline = Color(0xFF4B4034);
-  static const Color nightMuted = Color(0xFFA89B88);
+  // Dark "Night shift" Deep Teal-Slate tokens
+  static const Color nightBg = Color(0xFF0C1416);
+  static const Color nightCard = Color(0xFF142226);
+  static const Color nightRaised = Color(0xFF192B30);
+  static const Color nightPaperText = Color(0xFFF1F7F7);
+  static const Color nightHairline = Color(0xFF26424A);
+  static const Color nightMuted = Color(0xFF8CA8AE);
   static const Color nightOrange = Color(0xFFFF7A2E);
-  static const Color nightHatch = Color(0xFF5A4D3E);
-  static const Color kraftPaper = Color(0xFFE9DCC3);
-  static const Color kraftMuted = Color(0xFF524B42);
-  static const Color kraftHairline = Color(0xFFC7B69A);
+  static const Color nightHatch = Color(0xFF2E4E57);
 
   // Lifted status colours for dark surfaces
-  static const Color nightPending = Color(0xFFF2A33A);
-  static const Color nightApproved = Color(0xFF4FC79A);
-  static const Color nightCompleted = Color(0xFF8AA4FF);
-  static const Color nightRejected = Color(0xFFFF7B6B);
+  static const Color nightPending = Color(0xFFF59E0B);
+  static const Color nightApproved = Color(0xFF34D399);
+  static const Color nightCompleted = Color(0xFF38BDF8);
+  static const Color nightRejected = Color(0xFFFB7185);
 
   // Day-shift status colours (also used on cream paper objects)
   static const Color statusPending = Color(0xFFD97706);
@@ -146,11 +143,11 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     hairline: AppColors.nightHairline,
     cardBorder: AppColors.nightHairline,
     hatchLine: AppColors.nightHatch,
-    paperObject: AppColors.kraftPaper,
-    onPaperObject: AppColors.ink,
-    onPaperObjectMuted: AppColors.kraftMuted,
-    paperObjectBorder: AppColors.ink,
-    paperObjectHairline: AppColors.kraftHairline,
+    paperObject: AppColors.nightCard,
+    onPaperObject: AppColors.nightPaperText,
+    onPaperObjectMuted: AppColors.nightMuted,
+    paperObjectBorder: AppColors.nightHairline,
+    paperObjectHairline: AppColors.nightHairline,
     dispatchHeaderBg: AppColors.nightBg,
     dispatchHeaderInk: AppColors.nightPaperText,
   );
@@ -168,8 +165,8 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     };
   }
 
-  /// Status colour for cream/kraft paper objects (darker Day-shift ink colours).
-  Color paperObjectStatusColor(String status) => AppColors.forStatus(status);
+  /// Status colour on card objects (matches light ink in Day shift, lifted in Night shift).
+  Color paperObjectStatusColor(String status) => statusColor(status);
 
   @override
   JobCardColors copyWith({
