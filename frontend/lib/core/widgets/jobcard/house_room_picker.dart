@@ -42,7 +42,7 @@ class HouseRoomPicker extends StatelessWidget {
             child: CustomPaint(
               painter: _HouseRoofPainter(
                 roofColor: jc.orange,
-                chimneyColor: jc.ink,
+                chimneyColor: jc.cardBorder,
                 eaveColor: jc.blueprintBlue,
                 outlineColor: jc.cardBorder,
               ),

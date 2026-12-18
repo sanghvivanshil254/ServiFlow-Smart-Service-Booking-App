@@ -33,15 +33,15 @@ class TicketCard extends StatelessWidget {
     final jc = context.jobColors;
     final l10n = AppLocalizations.of(context)!;
     final ticketCode = formatTicketNumber(booking.id);
-    final statusColor = jc.statusColor(booking.status);
+    final statusColor = jc.paperObjectStatusColor(booking.status);
 
     return Semantics(
       label: '${l10n.jobCardHeader} $ticketCode',
       child: CustomPaint(
         painter: _TicketBorderPainter(
-          fillColor: jc.card,
-          borderColor: jc.cardBorder,
-          hairlineColor: jc.hairline,
+          fillColor: jc.paperObject,
+          borderColor: jc.paperObjectBorder,
+          hairlineColor: jc.paperObjectHairline,
           notchYRatio: 0.56,
         ),
         child: Padding(
@@ -54,11 +54,21 @@ class TicketCard extends StatelessWidget {
                 children: [
                   Text(
                     l10n.jobCardHeader,
-                    style: AppTheme.mono(context, fontSize: 12, color: jc.muted, letterSpacing: 1.2),
+                    style: AppTheme.mono(
+                      context,
+                      fontSize: 12,
+                      color: jc.onPaperObjectMuted,
+                      letterSpacing: 1.2,
+                    ),
                   ),
                   Text(
                     '#$ticketCode',
-                    style: AppTheme.mono(context, fontSize: 13, color: jc.ink, letterSpacing: 0.8),
+                    style: AppTheme.mono(
+                      context,
+                      fontSize: 13,
+                      color: jc.onPaperObject,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                 ],
               ),
@@ -67,27 +77,44 @@ class TicketCard extends StatelessWidget {
                 booking.service?.title ?? 'Service #${booking.serviceId}',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
+                      color: jc.onPaperObject,
                     ),
               ),
               const SizedBox(height: 14),
               Text(
                 l10n.whenLabel,
-                style: AppTheme.mono(context, fontSize: 11, color: jc.muted, letterSpacing: 1.0),
+                style: AppTheme.mono(
+                  context,
+                  fontSize: 11,
+                  color: jc.onPaperObjectMuted,
+                  letterSpacing: 1.0,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 '${Formatters.displayDate(booking.bookingDate)} · ${booking.timeSlot}',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: jc.onPaperObject,
+                    ),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.whereLabel,
-                style: AppTheme.mono(context, fontSize: 11, color: jc.muted, letterSpacing: 1.0),
+                style: AppTheme.mono(
+                  context,
+                  fontSize: 11,
+                  color: jc.onPaperObjectMuted,
+                  letterSpacing: 1.0,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 booking.address,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: jc.onPaperObject,
+                    ),
               ),
               const SizedBox(height: 36),
               Semantics(
@@ -96,14 +123,19 @@ class TicketCard extends StatelessWidget {
                   height: 44,
                   width: double.infinity,
                   child: CustomPaint(
-                    painter: _BarcodePainter(seed: booking.id, barColor: jc.ink),
+                    painter: _BarcodePainter(seed: booking.id, barColor: jc.onPaperObject),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 l10n.showToPro,
-                style: AppTheme.mono(context, fontSize: 11, color: jc.muted, letterSpacing: 0.8),
+                style: AppTheme.mono(
+                  context,
+                  fontSize: 11,
+                  color: jc.onPaperObjectMuted,
+                  letterSpacing: 0.8,
+                ),
               ),
               const SizedBox(height: 12),
               Row(
@@ -111,7 +143,10 @@ class TicketCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       footerNote ?? l10n.dispatcherReviewing,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: jc.muted),
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: jc.onPaperObjectMuted),
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -214,4 +214,39 @@ void main() {
     await tester.tap(find.text('Kitchen'));
     expect(roomKey, 'kitchen');
   });
+
+  testWidgets('Night shift theme uses warm workbench and cream kraft paper objects',
+      (tester) async {
+    expect(JobCardColors.dark.paper, const Color(0xFF181410));
+    expect(JobCardColors.dark.card, const Color(0xFF231D17));
+    expect(JobCardColors.dark.raisedSurface, const Color(0xFF2E261E));
+    expect(JobCardColors.dark.paperObject, const Color(0xFFE9DCC3));
+    expect(JobCardColors.dark.onPaperObject, const Color(0xFF1B1F3B));
+    expect(JobCardColors.dark.onOrange, const Color(0xFF181410));
+    expect(JobCardColors.dark.statusColor('pending'), const Color(0xFFF2A33A));
+    expect(JobCardColors.dark.paperObjectStatusColor('pending'), const Color(0xFFD97706));
+
+    await tester.pumpWidget(
+      _wrap(
+        Column(
+          children: [
+            TicketCard(booking: _booking(status: 'pending'), statusLabel: 'Pending'),
+            const SizedBox(height: 12),
+            const HatchedSlotChip(
+              label: '10:00 AM',
+              takenStampLabel: 'BOOKED',
+              taken: true,
+              isPast: false,
+              selected: false,
+            ),
+          ],
+        ),
+        theme: AppTheme.dark(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('JOB CARD'), findsOneWidget);
+    expect(find.text('BOOKED'), findsOneWidget);
+  });
 }

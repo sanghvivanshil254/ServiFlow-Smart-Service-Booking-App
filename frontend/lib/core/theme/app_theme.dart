@@ -15,28 +15,34 @@ class AppColors {
   static const Color hairlineLight = Color(0xFFD9CDB8);
   static const Color orangeTintLight = Color(0xFFFFD9C2);
 
-  // Transitional aliases for screens updated in Stages 3-7
-  static const Color primary = orange;
-  static const Color accent = orange;
+  // Dark "Night shift" warm workshop tokens
+  static const Color nightBg = Color(0xFF181410);
+  static const Color nightCard = Color(0xFF231D17);
+  static const Color nightRaised = Color(0xFF2E261E);
+  static const Color nightPaperText = Color(0xFFF3EBDD);
+  static const Color nightHairline = Color(0xFF4B4034);
+  static const Color nightMuted = Color(0xFFA89B88);
+  static const Color nightOrange = Color(0xFFFF7A2E);
+  static const Color nightHatch = Color(0xFF5A4D3E);
+  static const Color kraftPaper = Color(0xFFE9DCC3);
+  static const Color kraftMuted = Color(0xFF524B42);
+  static const Color kraftHairline = Color(0xFFC7B69A);
 
-  // Dark "Night shift" tokens
-  static const Color nightBg = Color(0xFF14172B);
-  static const Color nightCard = Color(0xFF1E2240);
-  static const Color nightPaperText = Color(0xFFF5EFE4);
-  static const Color nightHairline = Color(0xFF343A66);
-  static const Color nightGreen = Color(0xFF32A87F);
-  static const Color nightRed = Color(0xFFE85654);
-  static const Color nightBlue = Color(0xFF5C89F2);
-  static const Color nightYellow = Color(0xFFF8D056);
-  static const Color nightMuted = Color(0xFFA7AAC0);
-  static const Color nightOrangeTint = Color(0xFF3E2621);
-  static const Color nightHeader = Color(0xFF0E1021);
+  // Lifted status colours for dark surfaces
+  static const Color nightPending = Color(0xFFF2A33A);
+  static const Color nightApproved = Color(0xFF4FC79A);
+  static const Color nightCompleted = Color(0xFF8AA4FF);
+  static const Color nightRejected = Color(0xFFFF7B6B);
 
-  // Status colours
+  // Day-shift status colours (also used on cream paper objects)
   static const Color statusPending = Color(0xFFD97706);
   static const Color statusApproved = Color(0xFF1F7A5C);
   static const Color statusCompleted = Color(0xFF2B59C3);
   static const Color statusCancelled = Color(0xFFC8302E);
+
+  // Transitional aliases for screens updated in Stages 3-7
+  static const Color primary = orange;
+  static const Color accent = orange;
 
   static Color forStatus(String status) {
     return switch (status.toLowerCase()) {
@@ -53,8 +59,10 @@ class AppColors {
 class JobCardColors extends ThemeExtension<JobCardColors> {
   final Color paper;
   final Color card;
+  final Color raisedSurface;
   final Color ink;
   final Color orange;
+  final Color onOrange;
   final Color orangeTint;
   final Color verifiedGreen;
   final Color stampRed;
@@ -63,14 +71,22 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
   final Color muted;
   final Color hairline;
   final Color cardBorder;
+  final Color hatchLine;
+  final Color paperObject;
+  final Color onPaperObject;
+  final Color onPaperObjectMuted;
+  final Color paperObjectBorder;
+  final Color paperObjectHairline;
   final Color dispatchHeaderBg;
   final Color dispatchHeaderInk;
 
   const JobCardColors({
     required this.paper,
     required this.card,
+    required this.raisedSurface,
     required this.ink,
     required this.orange,
+    required this.onOrange,
     required this.orangeTint,
     required this.verifiedGreen,
     required this.stampRed,
@@ -79,6 +95,12 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     required this.muted,
     required this.hairline,
     required this.cardBorder,
+    required this.hatchLine,
+    required this.paperObject,
+    required this.onPaperObject,
+    required this.onPaperObjectMuted,
+    required this.paperObjectBorder,
+    required this.paperObjectHairline,
     required this.dispatchHeaderBg,
     required this.dispatchHeaderInk,
   });
@@ -86,8 +108,10 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
   static const JobCardColors light = JobCardColors(
     paper: AppColors.paper,
     card: AppColors.cardLight,
+    raisedSurface: AppColors.cardLight,
     ink: AppColors.ink,
     orange: AppColors.orange,
+    onOrange: Colors.white,
     orangeTint: AppColors.orangeTintLight,
     verifiedGreen: AppColors.verifiedGreen,
     stampRed: AppColors.stampRed,
@@ -96,6 +120,12 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     muted: AppColors.mutedLight,
     hairline: AppColors.hairlineLight,
     cardBorder: AppColors.ink,
+    hatchLine: AppColors.hairlineLight,
+    paperObject: AppColors.cardLight,
+    onPaperObject: AppColors.ink,
+    onPaperObjectMuted: AppColors.mutedLight,
+    paperObjectBorder: AppColors.ink,
+    paperObjectHairline: AppColors.hairlineLight,
     dispatchHeaderBg: AppColors.ink,
     dispatchHeaderInk: AppColors.paper,
   );
@@ -103,36 +133,52 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
   static const JobCardColors dark = JobCardColors(
     paper: AppColors.nightBg,
     card: AppColors.nightCard,
+    raisedSurface: AppColors.nightRaised,
     ink: AppColors.nightPaperText,
-    orange: AppColors.orange,
-    orangeTint: AppColors.nightOrangeTint,
-    verifiedGreen: AppColors.nightGreen,
-    stampRed: AppColors.nightRed,
-    blueprintBlue: AppColors.nightBlue,
-    tapeYellow: AppColors.nightYellow,
+    orange: AppColors.nightOrange,
+    onOrange: AppColors.nightBg,
+    orangeTint: Color(0x33FF7A2E), // ~20% orange tint
+    verifiedGreen: AppColors.nightApproved,
+    stampRed: AppColors.nightRejected,
+    blueprintBlue: AppColors.nightCompleted,
+    tapeYellow: AppColors.tapeYellow,
     muted: AppColors.nightMuted,
     hairline: AppColors.nightHairline,
     cardBorder: AppColors.nightHairline,
-    dispatchHeaderBg: AppColors.nightHeader,
+    hatchLine: AppColors.nightHatch,
+    paperObject: AppColors.kraftPaper,
+    onPaperObject: AppColors.ink,
+    onPaperObjectMuted: AppColors.kraftMuted,
+    paperObjectBorder: AppColors.ink,
+    paperObjectHairline: AppColors.kraftHairline,
+    dispatchHeaderBg: AppColors.nightBg,
     dispatchHeaderInk: AppColors.nightPaperText,
   );
 
+  /// Status colour for dark/screen surfaces (lifted in Night shift).
   Color statusColor(String status) {
+    final isDark = paper == AppColors.nightBg;
+    if (!isDark) return AppColors.forStatus(status);
     return switch (status.toLowerCase()) {
-      'pending' => AppColors.statusPending,
-      'approved' => verifiedGreen,
-      'completed' => blueprintBlue,
-      'rejected' || 'cancelled' => stampRed,
+      'pending' => AppColors.nightPending,
+      'approved' => AppColors.nightApproved,
+      'completed' => AppColors.nightCompleted,
+      'rejected' || 'cancelled' => AppColors.nightRejected,
       _ => ink,
     };
   }
+
+  /// Status colour for cream/kraft paper objects (darker Day-shift ink colours).
+  Color paperObjectStatusColor(String status) => AppColors.forStatus(status);
 
   @override
   JobCardColors copyWith({
     Color? paper,
     Color? card,
+    Color? raisedSurface,
     Color? ink,
     Color? orange,
+    Color? onOrange,
     Color? orangeTint,
     Color? verifiedGreen,
     Color? stampRed,
@@ -141,14 +187,22 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     Color? muted,
     Color? hairline,
     Color? cardBorder,
+    Color? hatchLine,
+    Color? paperObject,
+    Color? onPaperObject,
+    Color? onPaperObjectMuted,
+    Color? paperObjectBorder,
+    Color? paperObjectHairline,
     Color? dispatchHeaderBg,
     Color? dispatchHeaderInk,
   }) {
     return JobCardColors(
       paper: paper ?? this.paper,
       card: card ?? this.card,
+      raisedSurface: raisedSurface ?? this.raisedSurface,
       ink: ink ?? this.ink,
       orange: orange ?? this.orange,
+      onOrange: onOrange ?? this.onOrange,
       orangeTint: orangeTint ?? this.orangeTint,
       verifiedGreen: verifiedGreen ?? this.verifiedGreen,
       stampRed: stampRed ?? this.stampRed,
@@ -157,6 +211,12 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
       muted: muted ?? this.muted,
       hairline: hairline ?? this.hairline,
       cardBorder: cardBorder ?? this.cardBorder,
+      hatchLine: hatchLine ?? this.hatchLine,
+      paperObject: paperObject ?? this.paperObject,
+      onPaperObject: onPaperObject ?? this.onPaperObject,
+      onPaperObjectMuted: onPaperObjectMuted ?? this.onPaperObjectMuted,
+      paperObjectBorder: paperObjectBorder ?? this.paperObjectBorder,
+      paperObjectHairline: paperObjectHairline ?? this.paperObjectHairline,
       dispatchHeaderBg: dispatchHeaderBg ?? this.dispatchHeaderBg,
       dispatchHeaderInk: dispatchHeaderInk ?? this.dispatchHeaderInk,
     );
@@ -168,8 +228,10 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     return JobCardColors(
       paper: Color.lerp(paper, other.paper, t)!,
       card: Color.lerp(card, other.card, t)!,
+      raisedSurface: Color.lerp(raisedSurface, other.raisedSurface, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       orange: Color.lerp(orange, other.orange, t)!,
+      onOrange: Color.lerp(onOrange, other.onOrange, t)!,
       orangeTint: Color.lerp(orangeTint, other.orangeTint, t)!,
       verifiedGreen: Color.lerp(verifiedGreen, other.verifiedGreen, t)!,
       stampRed: Color.lerp(stampRed, other.stampRed, t)!,
@@ -178,6 +240,12 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
       muted: Color.lerp(muted, other.muted, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
+      hatchLine: Color.lerp(hatchLine, other.hatchLine, t)!,
+      paperObject: Color.lerp(paperObject, other.paperObject, t)!,
+      onPaperObject: Color.lerp(onPaperObject, other.onPaperObject, t)!,
+      onPaperObjectMuted: Color.lerp(onPaperObjectMuted, other.onPaperObjectMuted, t)!,
+      paperObjectBorder: Color.lerp(paperObjectBorder, other.paperObjectBorder, t)!,
+      paperObjectHairline: Color.lerp(paperObjectHairline, other.paperObjectHairline, t)!,
       dispatchHeaderBg: Color.lerp(dispatchHeaderBg, other.dispatchHeaderBg, t)!,
       dispatchHeaderInk: Color.lerp(dispatchHeaderInk, other.dispatchHeaderInk, t)!,
     );
@@ -216,6 +284,12 @@ class AppTheme {
     final isGu = locale?.languageCode == 'gu';
     final clampedWeight =
         fontWeight.value >= FontWeight.w500.value ? FontWeight.w500 : FontWeight.w400;
+    final groteskFallback = GoogleFonts.bricolageGrotesque(fontWeight: clampedWeight).fontFamily;
+    final fallbacks = <String>[
+      ...?gujaratiFallback(locale),
+      if (groteskFallback != null) groteskFallback,
+      'BricolageGrotesque',
+    ];
     return GoogleFonts.dmMono(
       fontSize: fontSize,
       fontWeight: clampedWeight,
@@ -223,7 +297,7 @@ class AppTheme {
       letterSpacing: letterSpacing,
       decoration: decoration,
     ).copyWith(
-      fontFamilyFallback: gujaratiFallback(locale),
+      fontFamilyFallback: fallbacks,
       height: isGu ? 1.35 : null,
     );
   }
@@ -271,13 +345,13 @@ class AppTheme {
       seedColor: tokens.orange,
       brightness: brightness,
       primary: tokens.orange,
-      onPrimary: Colors.white,
+      onPrimary: tokens.onOrange,
       secondary: tokens.ink,
-      onSecondary: isDark ? AppColors.nightBg : AppColors.paper,
+      onSecondary: tokens.paper,
       surface: tokens.card,
       onSurface: tokens.ink,
       error: tokens.stampRed,
-      onError: Colors.white,
+      onError: tokens.onOrange,
       outline: tokens.cardBorder,
       outlineVariant: tokens.hairline,
     );
@@ -327,6 +401,8 @@ class AppTheme {
         fillColor: tokens.card,
         hintStyle: TextStyle(color: tokens.muted),
         labelStyle: TextStyle(color: tokens.muted, fontWeight: FontWeight.w500),
+        prefixIconColor: tokens.muted,
+        suffixIconColor: tokens.muted,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -352,7 +428,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: tokens.orange,
-          foregroundColor: Colors.white,
+          foregroundColor: tokens.onOrange,
           minimumSize: const Size.fromHeight(48),
           shape: pillShape,
           textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -388,20 +464,21 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: tokens.card,
         selectedColor: tokens.orange,
+        checkmarkColor: tokens.onOrange,
         labelStyle: textTheme.labelMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: tokens.ink,
         ),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: tokens.onOrange,
         ),
         side: BorderSide(color: tokens.hairline, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: tokens.paper,
-        indicatorColor: tokens.orangeTint,
+        backgroundColor: tokens.raisedSurface,
+        indicatorColor: tokens.orange.withValues(alpha: 0.20),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -428,7 +505,7 @@ class AppTheme {
         unselectedLabelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: tokens.card,
+        backgroundColor: tokens.raisedSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -436,21 +513,24 @@ class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: tokens.card,
+        backgroundColor: tokens.raisedSurface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: tokens.ink,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: tokens.paper),
+        backgroundColor: tokens.raisedSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: tokens.ink),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: tokens.hairline, width: 1.2),
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.white;
+          if (states.contains(WidgetState.selected)) return tokens.onOrange;
           return tokens.muted;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {

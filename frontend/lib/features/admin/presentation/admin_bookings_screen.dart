@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/admin/data/admin_repository.dart';
 import 'package:serviflow/features/admin/presentation/admin_providers.dart';
@@ -120,9 +121,15 @@ class AdminBookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     final nextStatuses = allowedNextStatuses(booking.status);
 
-    return Card(
+    return Material(
+      color: jc.paperObject,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -135,32 +142,45 @@ class AdminBookingCard extends StatelessWidget {
                     booking.service?.title ?? 'Service #${booking.serviceId}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
+                          color: jc.onPaperObject,
                         ),
                   ),
                 ),
-                StatusBadge(status: booking.status),
+                InkStamp(
+                  label: switch (booking.status.toLowerCase()) {
+                    'pending' => l10n.statusPending,
+                    'approved' => l10n.statusApproved,
+                    'completed' => l10n.statusCompleted,
+                    'rejected' => l10n.statusRejected,
+                    'cancelled' => l10n.statusCancelled,
+                    _ => booking.status,
+                  },
+                  color: jc.paperObjectStatusColor(booking.status),
+                  fontSize: 10.5,
+                  angle: -0.05,
+                ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '${Formatters.displayDate(booking.bookingDate)} · ${booking.timeSlot}',
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: TextStyle(fontWeight: FontWeight.w600, color: jc.onPaperObject),
             ),
             if (booking.customer != null) ...[
               const SizedBox(height: 6),
               Text(
                 '${booking.customer!.name} · ${booking.customer!.phone}',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: jc.onPaperObject),
               ),
               Text(
                 booking.customer!.email,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: jc.onPaperObjectMuted),
               ),
             ],
             const SizedBox(height: 6),
             Text(
               booking.address,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: jc.onPaperObjectMuted),
             ),
             if (booking.notes.isNotEmpty) ...[
               const SizedBox(height: 4),
@@ -168,6 +188,7 @@ class AdminBookingCard extends StatelessWidget {
                 'Note: ${booking.notes}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontStyle: FontStyle.italic,
+                      color: jc.onPaperObjectMuted,
                     ),
               ),
             ],
@@ -183,14 +204,15 @@ class AdminBookingCard extends StatelessWidget {
                     'completed' => l10n.completeAction,
                     _ => next,
                   };
+                  final btnColor = jc.paperObjectStatusColor(next);
                   return Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: isReject
                         ? OutlinedButton(
                             onPressed: () => onAction(next),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.statusCancelled,
-                              side: const BorderSide(color: AppColors.statusCancelled),
+                              foregroundColor: btnColor,
+                              side: BorderSide(color: btnColor),
                             ),
                             child: Text(label),
                           )
@@ -198,7 +220,8 @@ class AdminBookingCard extends StatelessWidget {
                             onPressed: () => onAction(next),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(110, 40),
-                              backgroundColor: AppColors.forStatus(next),
+                              backgroundColor: btnColor,
+                              foregroundColor: Colors.white,
                             ),
                             child: Text(label),
                           ),

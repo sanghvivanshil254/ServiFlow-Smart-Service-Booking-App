@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/validators.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
 import 'package:serviflow/features/auth/presentation/widgets/auth_job_book_shell.dart';
@@ -49,6 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     return AuthJobBookScaffold(
       title: l10n.loginTitle,
       subtitle: l10n.loginSubtitle,
@@ -89,10 +91,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             FilledButton(
               onPressed: _submitting ? null : _submit,
               child: _submitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: jc.onOrange),
                     )
                   : Text(l10n.loginButton),
             ),

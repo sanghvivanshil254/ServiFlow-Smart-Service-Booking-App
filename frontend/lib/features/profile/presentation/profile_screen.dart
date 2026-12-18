@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/validators.dart';
+import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
 import 'package:serviflow/features/profile/presentation/settings_provider.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
@@ -72,9 +74,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final jc = context.jobColors;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navProfile)),
-      body: ListView(
+      body: WorkLampBackground(
+        child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
@@ -147,10 +151,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     FilledButton(
                       onPressed: _saving ? null : _saveProfile,
                       child: _saving
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: jc.onOrange),
                             )
                           : Text(l10n.saveProfileButton),
                     ),
@@ -215,6 +219,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

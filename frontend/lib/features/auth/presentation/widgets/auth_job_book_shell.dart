@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
+import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
-/// Shared job-book entry wrapper and red stamped error strip for Login and Register.
+/// Shared upper-third job-book entry wrapper and red stamped error strip for Login and Register.
 class AuthJobBookScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -26,68 +27,72 @@ class AuthJobBookScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final jc = context.jobColors;
     final l10n = AppLocalizations.of(context)!;
+    final topPad = appBar == null ? 32.0 : 8.0;
 
     return Scaffold(
       appBar: appBar,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      InkStamp(
-                        label: l10n.appTitle,
-                        color: jc.orange,
-                        fontSize: 12,
-                        angle: -0.05,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.jobCardHeader,
-                          style: AppTheme.mono(
-                            context,
-                            fontSize: 11,
-                            color: jc.muted,
-                            letterSpacing: 1.2,
+      body: WorkLampBackground(
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(20, topPad, 20, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        InkStamp(
+                          label: l10n.appTitle,
+                          color: jc.orange,
+                          fontSize: 12,
+                          angle: -0.05,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.jobCardHeader,
+                            style: AppTheme.mono(
+                              context,
+                              fontSize: 11,
+                              color: jc.muted,
+                              letterSpacing: 1.2,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: jc.muted,
-                        ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (errorMessage != null) ...[
-                    StampedErrorStrip(message: errorMessage!),
-                    const SizedBox(height: 16),
-                  ],
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: formBody,
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  footerAction,
-                ],
+                    const SizedBox(height: 14),
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: jc.muted,
+                          ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (errorMessage != null) ...[
+                      StampedErrorStrip(message: errorMessage!),
+                      const SizedBox(height: 16),
+                    ],
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: formBody,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    footerAction,
+                  ],
+                ),
               ),
             ),
           ),
@@ -142,7 +147,7 @@ class _StampedStripPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10));
-    canvas.drawRRect(rrect, Paint()..color = color.withValues(alpha: 0.08));
+    canvas.drawRRect(rrect, Paint()..color = color.withValues(alpha: 0.10));
 
     final stroke = Paint()
       ..color = color

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/widgets/jobcard/price_sticker.dart';
 
-/// A hardware-tag service card featuring a left punched hole and a rotated PriceSticker.
+/// A hardware-tag service card keeping a paper-object surface and ink outline in both shifts.
 class JobTag extends StatelessWidget {
   final String title;
   final String metaLine;
@@ -28,7 +28,12 @@ class JobTag extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: '$title, $metaLine, $priceText',
-      child: Card(
+      child: Material(
+        color: jc.paperObject,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -38,14 +43,14 @@ class JobTag extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  // Punched hardware-tag hole
+                  // Punched hardware-tag hole revealing workbench color underneath
                   Container(
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
                       color: jc.paper,
                       shape: BoxShape.circle,
-                      border: Border.all(color: jc.cardBorder, width: 1.5),
+                      border: Border.all(color: jc.paperObjectBorder, width: 1.5),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -82,6 +87,7 @@ class JobTag extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
+                                color: jc.onPaperObject,
                               ),
                         ),
                         const SizedBox(height: 4),
@@ -92,7 +98,7 @@ class JobTag extends StatelessWidget {
                           style: AppTheme.mono(
                             context,
                             fontSize: 12,
-                            color: jc.muted,
+                            color: jc.onPaperObjectMuted,
                           ),
                         ),
                       ],

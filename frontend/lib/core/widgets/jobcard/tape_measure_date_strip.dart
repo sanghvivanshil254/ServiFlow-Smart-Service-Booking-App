@@ -154,7 +154,7 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
                                       context,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w500,
-                                      color: isSelected ? Colors.white : AppColors.ink,
+                                      color: isSelected ? jc.onOrange : AppColors.ink,
                                     ),
                                   ),
                                   Text(
@@ -163,8 +163,8 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
                                       context,
                                       fontSize: 9,
                                       color: isSelected
-                                          ? Colors.white.withValues(alpha: 0.9)
-                                          : AppColors.ink.withValues(alpha: 0.7),
+                                          ? jc.onOrange.withValues(alpha: 0.9)
+                                          : AppColors.ink.withValues(alpha: 0.75),
                                     ),
                                   ),
                                 ],

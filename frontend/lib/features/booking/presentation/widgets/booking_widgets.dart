@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
-import 'package:serviflow/core/widgets/state_views.dart';
+import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
@@ -64,9 +64,15 @@ class BookingHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     final canCancel = booking.status == 'pending' && onCancel != null;
 
-    return Card(
+    return Material(
+      color: jc.paperObject,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -79,22 +85,36 @@ class BookingHistoryCard extends StatelessWidget {
                     booking.service?.title ?? 'Service #${booking.serviceId}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
+                          color: jc.onPaperObject,
                         ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                StatusBadge(status: booking.status),
+                InkStamp(
+                  label: switch (booking.status.toLowerCase()) {
+                    'pending' => l10n.statusPending,
+                    'approved' => l10n.statusApproved,
+                    'completed' => l10n.statusCompleted,
+                    'rejected' => l10n.statusRejected,
+                    'cancelled' => l10n.statusCancelled,
+                    _ => booking.status,
+                  },
+                  color: jc.paperObjectStatusColor(booking.status),
+                  fontSize: 10.5,
+                  angle: -0.05,
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded, size: 15, color: AppColors.primary),
+                Icon(Icons.calendar_today_rounded, size: 15, color: jc.orange),
                 const SizedBox(width: 6),
                 Text(
                   '${Formatters.displayDate(booking.bookingDate)} · ${booking.timeSlot}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: jc.onPaperObject,
                       ),
                 ),
               ],
@@ -103,11 +123,15 @@ class BookingHistoryCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.location_on_outlined,
-                    size: 15, color: Theme.of(context).colorScheme.outline),
+                Icon(Icons.location_on_outlined, size: 15, color: jc.onPaperObjectMuted),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(booking.address, style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(
+                    booking.address,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: jc.onPaperObjectMuted,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -115,10 +139,10 @@ class BookingHistoryCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 Formatters.rupee(booking.service!.price),
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w800,
+                style: AppTheme.mono(
+                  context,
                   fontSize: 15,
+                  color: jc.onPaperObject,
                 ),
               ),
             ],
@@ -131,8 +155,8 @@ class BookingHistoryCard extends StatelessWidget {
                   icon: const Icon(Icons.close_rounded, size: 18),
                   label: Text(l10n.cancelBooking),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.statusCancelled,
-                    side: const BorderSide(color: AppColors.statusCancelled),
+                    foregroundColor: jc.paperObjectStatusColor('cancelled'),
+                    side: BorderSide(color: jc.paperObjectStatusColor('cancelled')),
                   ),
                 ),
               ),

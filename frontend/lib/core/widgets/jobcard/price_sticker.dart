@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 
-/// A slightly rotated safety-orange price sticker using mono typography.
+/// A slightly rotated safety-orange price sticker with cream kraft backing and mono price.
 class PriceSticker extends StatelessWidget {
   final String priceText;
   final double angle;
@@ -20,20 +20,27 @@ class PriceSticker extends StatelessWidget {
       child: Transform.rotate(
         angle: angle,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: jc.orange,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: jc.cardBorder, width: 1.2),
+            color: jc.paperObject,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: jc.paperObjectBorder, width: 1.2),
           ),
-          child: Text(
-            priceText,
-            style: AppTheme.mono(
-              context,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.white,
-              letterSpacing: 0.4,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: jc.orange,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Text(
+              priceText,
+              style: AppTheme.mono(
+                context,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: jc.onOrange,
+                letterSpacing: 0.4,
+              ),
             ),
           ),
         ),

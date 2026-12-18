@@ -34,7 +34,7 @@ class HatchedSlotChip extends StatelessWidget {
         ? jc.cardBorder
         : (disabled ? jc.hairline : jc.cardBorder);
     final textColor = selected && !disabled
-        ? Colors.white
+        ? jc.onOrange
         : (disabled ? jc.muted : jc.ink);
 
     return Semantics(
@@ -52,23 +52,25 @@ class HatchedSlotChip extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               onTap: disabled ? null : onTap,
               child: CustomPaint(
-                painter: taken ? _HatchPainter(color: jc.hairline) : null,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 96, minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: borderColor, width: 1.5),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    label,
-                    style: AppTheme.mono(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: textColor,
-                      decoration: taken ? TextDecoration.lineThrough : null,
+                painter: taken ? _HatchPainter(color: jc.hatchLine) : null,
+                child: IntrinsicWidth(
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 96, minHeight: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: borderColor, width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      label,
+                      style: AppTheme.mono(
+                        context,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: textColor,
+                        decoration: taken ? TextDecoration.lineThrough : null,
+                      ),
                     ),
                   ),
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/validators.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
 import 'package:serviflow/features/auth/presentation/widgets/auth_job_book_shell.dart';
@@ -55,8 +56,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     return AuthJobBookScaffold(
-      appBar: AppBar(title: Text(l10n.registerTitle)),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _submitting ? null : () => context.go('/login'),
+        ),
+      ),
       title: l10n.registerTitle,
       subtitle: l10n.registerSubtitle,
       errorMessage: _errorMsg,
@@ -117,10 +124,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             FilledButton(
               onPressed: _submitting ? null : _submit,
               child: _submitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: jc.onOrange),
                     )
                   : Text(l10n.registerButton),
             ),

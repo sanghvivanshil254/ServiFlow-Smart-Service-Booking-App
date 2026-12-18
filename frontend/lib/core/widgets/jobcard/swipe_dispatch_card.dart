@@ -83,7 +83,7 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
               decoration: BoxDecoration(
                 color: isSwipingRight ? jc.verifiedGreen : jc.stampRed,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: jc.cardBorder, width: 1.5),
+                border: Border.all(color: jc.paperObjectBorder, width: 1.5),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -91,20 +91,20 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
                     isSwipingRight ? MainAxisAlignment.start : MainAxisAlignment.end,
                 children: [
                   if (isSwipingRight && rightTarget != null) ...[
-                    const Icon(Icons.check_rounded, color: Colors.white),
+                    Icon(Icons.check_rounded, color: jc.onOrange),
                     const SizedBox(width: 8),
                     Text(
                       rightText.toUpperCase(),
-                      style: AppTheme.mono(context, fontSize: 13, color: Colors.white),
+                      style: AppTheme.mono(context, fontSize: 13, color: jc.onOrange),
                     ),
                   ],
                   if (!isSwipingRight && leftTarget != null) ...[
                     Text(
                       widget.rejectLabel.toUpperCase(),
-                      style: AppTheme.mono(context, fontSize: 13, color: Colors.white),
+                      style: AppTheme.mono(context, fontSize: 13, color: jc.onOrange),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.close_rounded, color: Colors.white),
+                    Icon(Icons.close_rounded, color: jc.onOrange),
                   ],
                 ],
               ),
@@ -116,7 +116,12 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
           child: AnimatedContainer(
             duration: _dragX == 0 ? const Duration(milliseconds: 180) : Duration.zero,
             transform: Matrix4.translationValues(_dragX, 0, 0),
-            child: Card(
+            child: Material(
+              color: jc.paperObject,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -137,6 +142,7 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
                             'rejected' => widget.rejectLabel,
                             _ => next,
                           };
+                          final paperActionColor = jc.paperObjectStatusColor(next);
                           return isReject
                               ? OutlinedButton(
                                   onPressed: () {
@@ -145,8 +151,8 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
                                   },
                                   style: OutlinedButton.styleFrom(
                                     minimumSize: const Size(96, 48),
-                                    foregroundColor: jc.stampRed,
-                                    side: BorderSide(color: jc.stampRed, width: 1.4),
+                                    foregroundColor: paperActionColor,
+                                    side: BorderSide(color: paperActionColor, width: 1.4),
                                   ),
                                   child: Text(label),
                                 )
@@ -157,7 +163,8 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
                                   },
                                   style: FilledButton.styleFrom(
                                     minimumSize: const Size(112, 48),
-                                    backgroundColor: jc.statusColor(next),
+                                    backgroundColor: paperActionColor,
+                                    foregroundColor: Colors.white,
                                   ),
                                   child: Text(label),
                                 );
