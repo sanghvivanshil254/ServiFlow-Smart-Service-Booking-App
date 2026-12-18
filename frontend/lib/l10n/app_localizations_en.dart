@@ -454,4 +454,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAdmin => 'ADMIN';
+
+  @override
+  String get counterDone => 'Done';
+
+  @override
+  String get tapCounterHint => 'TAP A COUNTER TO FILTER JOBS';
 }

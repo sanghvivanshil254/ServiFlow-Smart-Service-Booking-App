@@ -140,5 +140,7 @@
   "workerIdHeader": "ઓળખ કાર્ડ",
   "profileEditHeader": "સંપર્ક વિગતો",
   "roleCustomer": "ગ્રાહક",
-  "roleAdmin": "એડમિન"
+  "roleAdmin": "એડમિન",
+  "counterDone": "પૂર્ણ",
+  "tapCounterHint": "કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો"
 }

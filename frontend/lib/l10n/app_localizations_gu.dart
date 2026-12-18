@@ -453,4 +453,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get roleAdmin => 'એડમિન';
+
+  @override
+  String get counterDone => 'પૂર્ણ';
+
+  @override
+  String get tapCounterHint => 'કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો';
 }

@@ -943,6 +943,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ADMIN'**
   String get roleAdmin;
+
+  /// No description provided for @counterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get counterDone;
+
+  /// No description provided for @tapCounterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'TAP A COUNTER TO FILTER JOBS'**
+  String get tapCounterHint;
 }
 
 class _AppLocalizationsDelegate

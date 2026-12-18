@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 
-/// Dark split-flap counter tile with a horizontal center split line and mono two-digit readout.
+/// Dark split-flap counter tile with a horizontal center split line and mono readout.
 class FlipCounter extends StatelessWidget {
   final int count;
   final String label;
@@ -21,8 +21,13 @@ class FlipCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final jc = context.jobColors;
-    final formatted = count.clamp(0, 999).toString().padLeft(2, '0');
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final formatted = count.clamp(0, 9999).toString().padLeft(2, '0');
     final digitColor = valueColor ?? jc.dispatchHeaderInk;
+    final tileBg = isDark ? jc.card : jc.card.withValues(alpha: 0.14);
+    final tileBorder = isDark
+        ? jc.cardBorder
+        : jc.dispatchHeaderInk.withValues(alpha: 0.24);
 
     return Semantics(
       button: onTap != null,
@@ -30,60 +35,69 @@ class FlipCounter extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: double.infinity,
-              constraints: BoxConstraints(minHeight: compact ? 54 : 74),
-              decoration: BoxDecoration(
-                color: jc.card.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: jc.dispatchHeaderInk.withValues(alpha: 0.2),
-                  width: 1.2,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                constraints: BoxConstraints(minHeight: compact ? 54 : 74),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                decoration: BoxDecoration(
+                  color: tileBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: tileBorder, width: 1.2),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: Text(
+                          formatted,
+                          key: ValueKey(formatted),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: AppTheme.mono(
+                            context,
+                            fontSize: compact ? 22 : 30,
+                            fontWeight: FontWeight.w500,
+                            color: digitColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: Center(
+                        child: Container(
+                          height: 1.2,
+                          color: jc.dispatchHeaderBg.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: Text(
-                      formatted,
-                      key: ValueKey(formatted),
-                      style: AppTheme.mono(
-                        context,
-                        fontSize: compact ? 22 : 30,
-                        fontWeight: FontWeight.w500,
-                        color: digitColor,
-                      ),
-                    ),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: AppTheme.mono(
+                    context,
+                    fontSize: 10.5,
+                    color: jc.dispatchHeaderInk.withValues(alpha: 0.78),
+                    letterSpacing: 0.9,
                   ),
-                  Positioned.fill(
-                    child: Center(
-                      child: Container(
-                        height: 1.2,
-                        color: jc.dispatchHeaderBg.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTheme.mono(
-                context,
-                fontSize: 10.5,
-                color: jc.dispatchHeaderInk.withValues(alpha: 0.72),
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

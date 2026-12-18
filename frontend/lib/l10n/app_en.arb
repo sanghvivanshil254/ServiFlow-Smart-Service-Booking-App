@@ -170,5 +170,7 @@
   "workerIdHeader": "JOB BOOK ID",
   "profileEditHeader": "CONTACT DETAILS",
   "roleCustomer": "CUSTOMER",
-  "roleAdmin": "ADMIN"
+  "roleAdmin": "ADMIN",
+  "counterDone": "Done",
+  "tapCounterHint": "TAP A COUNTER TO FILTER JOBS"
 }
