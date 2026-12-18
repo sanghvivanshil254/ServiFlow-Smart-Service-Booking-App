@@ -11,6 +11,9 @@ class JobTag extends StatelessWidget {
   final String? imageUrl;
   final IconData fallbackIcon;
   final VoidCallback? onTap;
+  final bool isSelected;
+  final VoidCallback? onToggleSelect;
+  final String? toggleSemanticLabel;
 
   const JobTag({
     super.key,
@@ -20,6 +23,9 @@ class JobTag extends StatelessWidget {
     required this.fallbackIcon,
     this.imageUrl,
     this.onTap,
+    this.isSelected = false,
+    this.onToggleSelect,
+    this.toggleSemanticLabel,
   });
 
   @override
@@ -32,7 +38,10 @@ class JobTag extends StatelessWidget {
         color: jc.paperObject,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+          side: BorderSide(
+            color: isSelected ? jc.orange : jc.paperObjectBorder,
+            width: isSelected ? 2.0 : 1.5,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -43,17 +52,52 @@ class JobTag extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  // Punched hardware-tag hole revealing workbench color underneath
-                  Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: jc.paper,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+                  if (onToggleSelect != null)
+                    Semantics(
+                      button: true,
+                      toggled: isSelected,
+                      label: toggleSemanticLabel ?? title,
+                      child: InkResponse(
+                        onTap: onToggleSelect,
+                        radius: 24,
+                        child: SizedBox(
+                          width: 36,
+                          height: 48,
+                          child: Center(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: isSelected ? jc.orange : jc.paper,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected ? jc.orange : jc.paperObjectBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Icon(
+                                isSelected ? Icons.check_rounded : Icons.add_rounded,
+                                size: 15,
+                                color: isSelected ? jc.onOrange : jc.onPaperObjectMuted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    // Punched hardware-tag hole revealing workbench color underneath
+                    Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: jc.paper,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: onToggleSelect != null ? 8 : 12),
                   if (imageUrl != null && imageUrl!.isNotEmpty) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),

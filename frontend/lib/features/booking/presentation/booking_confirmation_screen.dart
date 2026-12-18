@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/widgets/jobcard/entrance_fade_slide.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
@@ -8,8 +9,9 @@ import 'package:serviflow/l10n/app_localizations.dart';
 
 class BookingConfirmationScreen extends StatefulWidget {
   final BookingModel? booking;
+  final List<BookingModel>? bookings;
 
-  const BookingConfirmationScreen({super.key, this.booking});
+  const BookingConfirmationScreen({super.key, this.booking, this.bookings});
 
   @override
   State<BookingConfirmationScreen> createState() =>
@@ -17,10 +19,18 @@ class BookingConfirmationScreen extends StatefulWidget {
 }
 
 class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
+  List<BookingModel> get _tickets {
+    if (widget.bookings != null && widget.bookings!.isNotEmpty) {
+      return widget.bookings!;
+    }
+    if (widget.booking != null) return [widget.booking!];
+    return const [];
+  }
+
   @override
   void initState() {
     super.initState();
-    if (widget.booking == null) {
+    if (_tickets.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.go('/bookings');
       });
@@ -29,12 +39,13 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final booking = widget.booking;
-    if (booking == null) {
+    final tickets = _tickets;
+    if (tickets.isEmpty) {
       return const Scaffold(body: SizedBox.shrink());
     }
 
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
 
     return Scaffold(
       body: WorkLampBackground(
@@ -50,15 +61,31 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 18),
-                EntranceFadeSlide(
-                  child: TicketCard(
-                    booking: booking,
-                    statusLabel: l10n.statusPending.toUpperCase(),
-                    footerNote: l10n.bookingConfirmedSubtitle,
-                    animateStamp: true,
+                if (tickets.length > 1) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.selectedServicesCount(tickets.length).toUpperCase(),
+                    style: AppTheme.mono(
+                      context,
+                      fontSize: 12,
+                      color: jc.orange,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
+                ],
+                const SizedBox(height: 18),
+                for (var i = 0; i < tickets.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  EntranceFadeSlide(
+                    delayMs: (i.clamp(0, 5)) * 45,
+                    child: TicketCard(
+                      booking: tickets[i],
+                      statusLabel: l10n.statusPending.toUpperCase(),
+                      footerNote: l10n.bookingConfirmedSubtitle,
+                      animateStamp: true,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => context.go('/bookings'),

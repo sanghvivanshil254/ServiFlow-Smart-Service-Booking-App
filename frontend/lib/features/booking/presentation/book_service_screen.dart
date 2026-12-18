@@ -14,6 +14,7 @@ import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/booking/data/booking_repository.dart';
 import 'package:serviflow/features/booking/presentation/booking_provider.dart';
+import 'package:serviflow/features/booking/presentation/job_bag_provider.dart';
 import 'package:serviflow/features/booking/presentation/widgets/booking_widgets.dart';
 import 'package:serviflow/features/services/data/service_models.dart';
 import 'package:serviflow/features/services/presentation/services_provider.dart';
@@ -22,11 +23,13 @@ import 'package:serviflow/l10n/app_localizations.dart';
 class BookServiceScreen extends ConsumerStatefulWidget {
   final String serviceId;
   final ServiceModel? initialService;
+  final List<ServiceModel>? initialServices;
 
   const BookServiceScreen({
     super.key,
     required this.serviceId,
     this.initialService,
+    this.initialServices,
   });
 
   @override
@@ -41,6 +44,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
   late final List<DateTime> _days;
   late DateTime _selectedDate;
   late final AnimationController _shakeCtrl;
+  late List<ServiceModel> _bundleServices;
   String? _selectedSlot;
   String? _slotTakenBanner;
   bool _submitting = false;
@@ -48,6 +52,9 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
   @override
   void initState() {
     super.initState();
+    _bundleServices = widget.initialServices != null && widget.initialServices!.isNotEmpty
+        ? List<ServiceModel>.of(widget.initialServices!)
+        : <ServiceModel>[];
     final today = Formatters.istToday();
     _days = List.generate(14, (i) => DateTime(today.year, today.month, today.day + i));
     _selectedDate = _days.first;
@@ -75,6 +82,25 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
     _shakeCtrl.forward(from: 0);
   }
 
+  String get _slotsServiceKey {
+    if (_bundleServices.isNotEmpty) {
+      return _bundleServices.map((s) => s.id).join(',');
+    }
+    return widget.serviceId;
+  }
+
+  void _removeBundledService(ServiceModel service) {
+    if (_bundleServices.length <= 1) return;
+    final dateStr = Formatters.apiDate(_selectedDate);
+    setState(() {
+      _bundleServices.removeWhere((s) => s.id == service.id);
+      _selectedSlot = null;
+      _slotTakenBanner = null;
+    });
+    ref.read(jobBagProvider.notifier).remove(service.id);
+    ref.invalidate(slotsProvider((serviceId: _slotsServiceKey, date: dateStr)));
+  }
+
   void _onDateChanged(DateTime day) {
     final dateStr = Formatters.apiDate(day);
     setState(() {
@@ -82,10 +108,10 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
       _selectedSlot = null;
       _slotTakenBanner = null;
     });
-    ref.invalidate(slotsProvider((serviceId: widget.serviceId, date: dateStr)));
+    ref.invalidate(slotsProvider((serviceId: _slotsServiceKey, date: dateStr)));
   }
 
-  Future<void> _confirm(ServiceModel service) async {
+  Future<void> _confirm(List<ServiceModel> services) async {
     final l10n = AppLocalizations.of(context)!;
     if (_selectedSlot == null) {
       _triggerSlotShake();
@@ -97,26 +123,46 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
     if (!_formKey.currentState!.validate()) return;
 
     final dateStr = Formatters.apiDate(_selectedDate);
+    final serviceIds = services.map((s) => s.id).toList();
     setState(() {
       _submitting = true;
       _slotTakenBanner = null;
     });
     try {
-      final created = await ref.read(bookingRepositoryProvider).createBooking(
-            serviceId: service.id,
-            bookingDate: dateStr,
-            timeSlot: _selectedSlot!,
-            address: _addressCtrl.text,
-            notes: _notesCtrl.text,
-          );
-      ref.invalidate(myBookingsProvider);
-      if (mounted) {
-        context.go('/booking-confirmed', extra: created);
+      final repo = ref.read(bookingRepositoryProvider);
+      if (serviceIds.length > 1) {
+        final createdList = await repo.createBatchBookings(
+          serviceIds: serviceIds,
+          bookingDate: dateStr,
+          timeSlot: _selectedSlot!,
+          address: _addressCtrl.text,
+          notes: _notesCtrl.text,
+        );
+        for (final s in services) {
+          ref.read(jobBagProvider.notifier).remove(s.id);
+        }
+        ref.invalidate(myBookingsProvider);
+        if (mounted) {
+          context.go('/booking-confirmed', extra: createdList);
+        }
+      } else {
+        final created = await repo.createBooking(
+          serviceId: serviceIds.first,
+          bookingDate: dateStr,
+          timeSlot: _selectedSlot!,
+          address: _addressCtrl.text,
+          notes: _notesCtrl.text,
+        );
+        ref.read(jobBagProvider.notifier).remove(serviceIds.first);
+        ref.invalidate(myBookingsProvider);
+        if (mounted) {
+          context.go('/booking-confirmed', extra: created);
+        }
       }
     } catch (e) {
       final err = unwrapDioError(e);
       if (err.statusCode == 409) {
-        ref.invalidate(slotsProvider((serviceId: widget.serviceId, date: dateStr)));
+        ref.invalidate(slotsProvider((serviceId: _slotsServiceKey, date: dateStr)));
         if (mounted) {
           final msg = AppLocalizations.of(context)!.slotTakenError;
           setState(() {
@@ -143,18 +189,26 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
     final l10n = AppLocalizations.of(context)!;
     final jc = context.jobColors;
     final locale = Localizations.localeOf(context).languageCode;
-    final serviceAsync = ref.watch(serviceDetailProvider(widget.serviceId));
-    final service = serviceAsync.valueOrNull?.data ?? widget.initialService;
+    final isBundle = _bundleServices.length > 1;
+    final serviceAsync =
+        _bundleServices.isNotEmpty ? null : ref.watch(serviceDetailProvider(widget.serviceId));
+    final singleService = serviceAsync?.valueOrNull?.data ?? widget.initialService;
+    final services = _bundleServices.isNotEmpty
+        ? _bundleServices
+        : (singleService != null ? [singleService] : const <ServiceModel>[]);
     final dateStr = Formatters.apiDate(_selectedDate);
-    final slotsAsync = ref.watch(slotsProvider((serviceId: widget.serviceId, date: dateStr)));
+    final slotsKey = _slotsServiceKey;
+    final slotsAsync = ref.watch(slotsProvider((serviceId: slotsKey, date: dateStr)));
 
-    if (service == null) {
+    if (services.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.confirmBooking)),
         body: const WorkLampBackground(child: SkeletonListView(count: 3)),
       );
     }
 
+    final totalPrice = services.fold<double>(0, (sum, s) => sum + s.price);
+    final totalDuration = services.fold<int>(0, (sum, s) => sum + s.durationMins);
     final ctaLabel = _selectedSlot != null
         ? l10n.lockSlotCta(
             Formatters.shortDateLabel(_selectedDate, locale),
@@ -163,7 +217,9 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
         : l10n.selectSlotButtonHint;
 
     return Scaffold(
-      appBar: AppBar(title: Text(service.title)),
+      appBar: AppBar(
+        title: Text(isBundle ? l10n.selectedServicesCount(services.length) : services.first.title),
+      ),
       body: WorkLampBackground(
         child: Form(
           key: _formKey,
@@ -241,7 +297,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
                       error: (err, _) => ErrorStateView(
                         message: err.toString(),
                         onRetry: () => ref.invalidate(
-                          slotsProvider((serviceId: widget.serviceId, date: dateStr)),
+                          slotsProvider((serviceId: slotsKey, date: dateStr)),
                         ),
                       ),
                       data: (slots) => SlotGrid(
@@ -303,7 +359,12 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.bookingSummaryLabel,
+                            isBundle
+                                ? l10n.bundleSummaryCount(
+                                    services.length,
+                                    Formatters.duration(totalDuration).toUpperCase(),
+                                  )
+                                : l10n.bookingSummaryLabel,
                             style: AppTheme.mono(
                               context,
                               fontSize: 10.5,
@@ -311,14 +372,45 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
                               letterSpacing: 1.0,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            service.title,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: jc.onPaperObject,
+                          const SizedBox(height: 6),
+                          if (!isBundle)
+                            Text(
+                              services.first.title,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: jc.onPaperObject,
+                                  ),
+                            )
+                          else
+                            ...services.map(
+                              (s) => Padding(
+                                padding: const EdgeInsets.only(bottom: 2),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '• ${s.title} (${Formatters.rupee(s.price)})',
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: jc.onPaperObject,
+                                            ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: () => _removeBundledService(s),
+                                      tooltip: l10n.removeService(s.title),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                                      icon: Icon(
+                                        Icons.close_rounded,
+                                        size: 18,
+                                        color: jc.stampRed,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                          ),
+                              ),
+                            ),
                           const SizedBox(height: 4),
                           Text(
                             '${Formatters.displayDate(dateStr, locale)} · ${_selectedSlot ?? '-'}',
@@ -332,13 +424,13 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
                       ),
                     ),
                     const SizedBox(width: 12),
-                    PriceSticker(priceText: Formatters.rupee(service.price)),
+                    PriceSticker(priceText: Formatters.rupee(totalPrice)),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: _submitting ? null : () => _confirm(service),
+                onPressed: _submitting ? null : () => _confirm(services),
                 child: _submitting
                     ? SizedBox(
                         height: 20,

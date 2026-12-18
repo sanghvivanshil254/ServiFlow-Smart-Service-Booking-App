@@ -200,5 +200,49 @@
       "service": { "type": "String" },
       "status": { "type": "String" }
     }
-  }
+  },
+  "addToBag": "Add to bag",
+  "addedToBag": "In bag",
+  "bookSelectedCta": "Book {count}",
+  "@bookSelectedCta": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "selectedServicesCount": "{count, plural, =1{1 job selected} other{{count} jobs selected}}",
+  "@selectedServicesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "clearBag": "Clear bag",
+  "moreServicesCount": "+{count} more",
+  "@moreServicesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bundleSummaryCount": "{count} SERVICES · {duration}",
+  "@bundleSummaryCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "duration": { "type": "String" }
+    }
+  },
+  "toggleServiceSelection": "Select {title}",
+  "@toggleServiceSelection": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "totalLabel": "TOTAL",
+  "jobBagTitle": "Your Job Bag",
+  "reviewBagHint": "Tap to review & edit",
+  "removeService": "Remove {title}",
+  "@removeService": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "pickDateAndSlot": "Pick date & slot →"
 }

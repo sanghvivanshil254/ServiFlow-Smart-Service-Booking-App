@@ -149,5 +149,18 @@
   "barcodeSemanticLabel": "બારકોડ {code}",
   "toolboxSemanticsLabel": "ટૂલબોક્સ ચિત્ર",
   "notificationBookingStatusTitle": "કામની સ્થિતિ: {status}",
-  "notificationBookingStatusBody": "તમારી {service} બુકિંગ હવે {status} છે."
+  "notificationBookingStatusBody": "તમારી {service} બુકિંગ હવે {status} છે.",
+  "addToBag": "બેગમાં ઉમેરો",
+  "addedToBag": "બેગમાં છે",
+  "bookSelectedCta": "{count} બુક કરો",
+  "selectedServicesCount": "{count, plural, =1{1 કામ પસંદ} other{{count} કામ પસંદ}}",
+  "clearBag": "બેગ ખાલી કરો",
+  "moreServicesCount": "+{count} વધુ",
+  "bundleSummaryCount": "{count} સેવાઓ · {duration}",
+  "toggleServiceSelection": "{title} પસંદ કરો",
+  "totalLabel": "કુલ",
+  "jobBagTitle": "તમારી જોબ બેગ",
+  "reviewBagHint": "તપાસવા અને ફેરફાર કરવા ટેપ કરો",
+  "removeService": "{title} દૂર કરો",
+  "pickDateAndSlot": "તારીખ અને સ્લોટ પસંદ કરો →"
 }

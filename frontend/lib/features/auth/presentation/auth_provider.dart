@@ -4,6 +4,7 @@ import 'package:serviflow/core/storage/local_cache_service.dart';
 import 'package:serviflow/core/storage/secure_storage_service.dart';
 import 'package:serviflow/features/auth/data/auth_models.dart';
 import 'package:serviflow/features/auth/data/auth_repository.dart';
+import 'package:serviflow/features/booking/presentation/job_bag_provider.dart';
 
 final authProvider = AsyncNotifierProvider<AuthNotifier, AuthUser?>(
   AuthNotifier.new,
@@ -74,6 +75,7 @@ class AuthNotifier extends AsyncNotifier<AuthUser?> {
   Future<void> forceLogoutLocally() async {
     await ref.read(secureStorageProvider).clearToken();
     await ref.read(localCacheProvider).clearUserSessionCaches();
+    ref.read(jobBagProvider.notifier).clear();
     state = const AsyncData(null);
   }
 }

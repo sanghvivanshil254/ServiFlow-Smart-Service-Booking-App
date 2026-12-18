@@ -8,11 +8,13 @@ import 'package:serviflow/core/storage/local_cache_service.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
 import 'package:serviflow/core/widgets/jobcard/tape_measure_date_strip.dart';
+import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
 import 'package:serviflow/features/booking/data/booking_repository.dart';
 import 'package:serviflow/features/booking/presentation/book_service_screen.dart';
 import 'package:serviflow/features/booking/presentation/booking_confirmation_screen.dart';
 import 'package:serviflow/features/booking/presentation/booking_provider.dart';
+import 'package:serviflow/features/booking/presentation/job_bag_provider.dart';
 import 'package:serviflow/features/booking/presentation/widgets/booking_widgets.dart';
 import 'package:serviflow/features/services/data/service_models.dart';
 import 'package:serviflow/features/services/data/services_repository.dart';
@@ -22,6 +24,8 @@ import 'package:serviflow/l10n/app_localizations.dart';
 class _FakeBookingRepo extends BookingRepository {
   int createCalls = 0;
   bool failWith409 = false;
+
+  List<String>? lastServiceIds;
 
   _FakeBookingRepo() : super(Dio(), LocalCacheService());
 
@@ -34,6 +38,7 @@ class _FakeBookingRepo extends BookingRepository {
     String notes = '',
   }) async {
     createCalls++;
+    lastServiceIds = [serviceId];
     if (failWith409) {
       throw DioException(
         requestOptions: RequestOptions(path: '/api/bookings'),
@@ -68,6 +73,60 @@ class _FakeBookingRepo extends BookingRepository {
         imageUrl: '',
       ),
     );
+  }
+
+  @override
+  Future<List<BookingModel>> createBatchBookings({
+    required List<String> serviceIds,
+    required String bookingDate,
+    required String timeSlot,
+    required String address,
+    String notes = '',
+  }) async {
+    createCalls++;
+    lastServiceIds = serviceIds;
+    return [
+      BookingModel(
+        id: '69e21000aa00000000000421',
+        userId: 'u1',
+        serviceId: serviceIds.first,
+        bookingDate: bookingDate,
+        timeSlot: timeSlot,
+        address: address,
+        notes: notes,
+        status: 'pending',
+        createdAt: DateTime.utc(2026, 12, 18),
+        updatedAt: DateTime.utc(2026, 12, 18),
+        service: const BookingServiceSummary(
+          id: 's1',
+          title: 'Tap, Mixer & Leak Repair',
+          category: 'Plumbing',
+          price: 299,
+          durationMins: 45,
+          imageUrl: '',
+        ),
+      ),
+      BookingModel(
+        id: '69e21000aa00000000000422',
+        userId: 'u1',
+        serviceId: serviceIds.last,
+        bookingDate: bookingDate,
+        timeSlot: timeSlot,
+        address: address,
+        notes: notes,
+        status: 'pending',
+        createdAt: DateTime.utc(2026, 12, 18),
+        updatedAt: DateTime.utc(2026, 12, 18),
+        service: const BookingServiceSummary(
+          id: 's2',
+          title: 'Split AC Foam-Jet Servicing',
+          category: 'AC & Appliance Repair',
+          price: 599,
+          durationMins: 60,
+          imageUrl: '',
+        ),
+      ),
+    ];
   }
 }
 
@@ -300,5 +359,92 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Redirected Bookings'), findsOneWidget);
+  });
+
+  testWidgets('BookServiceScreen books multi-service bundle and renders one TicketCard per task',
+      (tester) async {
+    final repo = _FakeBookingRepo();
+    const s2 = ServiceModel(
+      id: 's2',
+      title: 'Split AC Foam-Jet Servicing',
+      category: 'AC & Appliance Repair',
+      description: 'Deep AC service.',
+      price: 599,
+      durationMins: 60,
+      imageUrl: '',
+      isActive: true,
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        bookingRepositoryProvider.overrideWithValue(repo),
+        slotsProvider.overrideWith((ref, arg) async => _sampleSlots),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    container.read(jobBagProvider.notifier).toggle(_sampleService);
+    container.read(jobBagProvider.notifier).toggle(s2);
+    expect(container.read(jobBagProvider).length, 2);
+
+    final router = GoRouter(
+      initialLocation: '/book-bundle',
+      routes: [
+        GoRoute(
+          path: '/book-bundle',
+          builder: (_, __) => const BookServiceScreen(
+            serviceId: 's1',
+            initialService: _sampleService,
+            initialServices: [_sampleService, s2],
+          ),
+        ),
+        GoRoute(
+          path: '/booking-confirmed',
+          builder: (_, state) {
+            final extra = state.extra;
+            if (extra is List<BookingModel>) {
+              return BookingConfirmationScreen(bookings: extra);
+            }
+            return BookingConfirmationScreen(booking: extra as BookingModel?);
+          },
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 jobs selected'), findsOneWidget);
+
+    await tester.tap(find.text('11:00 AM'));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Service Address'),
+      '14 Sunrise Apts, Ahmedabad',
+    );
+    final cta = find.byType(ElevatedButton);
+    await tester.dragUntilVisible(cta, find.byType(ListView).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(find.text('₹898'), findsOneWidget);
+    await tester.tap(cta);
+    await tester.pumpAndSettle();
+
+    expect(repo.lastServiceIds, ['s1', 's2']);
+    expect(container.read(jobBagProvider), isEmpty);
+    expect(find.byType(TicketCard), findsNWidgets(2));
+    expect(find.text('#SF-0421'), findsOneWidget);
+    expect(find.text('#SF-0422'), findsOneWidget);
+    expect(find.text('Tap, Mixer & Leak Repair'), findsOneWidget);
+    expect(find.text('Split AC Foam-Jet Servicing'), findsOneWidget);
   });
 }

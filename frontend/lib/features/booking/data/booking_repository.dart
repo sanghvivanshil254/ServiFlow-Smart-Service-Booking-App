@@ -19,13 +19,23 @@ class BookingRepository {
   BookingRepository(this._dio, this._cache);
 
   Future<List<SlotStatus>> fetchSlots({
-    required String serviceId,
+    String? serviceId,
+    List<String>? serviceIds,
     required String date,
   }) async {
+    final resolvedIds = (serviceIds != null && serviceIds.isNotEmpty)
+        ? serviceIds
+        : [
+            if (serviceId != null && serviceId.isNotEmpty)
+              ...serviceId.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty),
+          ];
+    final queryParams = resolvedIds.length > 1
+        ? {'service_ids': resolvedIds.join(','), 'date': date}
+        : {'service_id': resolvedIds.first, 'date': date};
     try {
       final res = await _dio.get(
         '/api/bookings/slots',
-        queryParameters: {'service_id': serviceId, 'date': date},
+        queryParameters: queryParams,
       );
       return (res.data as List<dynamic>)
           .cast<Map<String, dynamic>>()
@@ -55,6 +65,33 @@ class BookingRepository {
         },
       );
       return BookingModel.fromJson(res.data as Map<String, dynamic>);
+    } catch (e) {
+      throw unwrapDioError(e);
+    }
+  }
+
+  Future<List<BookingModel>> createBatchBookings({
+    required List<String> serviceIds,
+    required String bookingDate,
+    required String timeSlot,
+    required String address,
+    String notes = '',
+  }) async {
+    try {
+      final res = await _dio.post(
+        '/api/bookings/batch',
+        data: {
+          'service_ids': serviceIds,
+          'booking_date': bookingDate,
+          'time_slot': timeSlot,
+          'address': address.trim(),
+          'notes': notes.trim(),
+        },
+      );
+      return (res.data as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map(BookingModel.fromJson)
+          .toList();
     } catch (e) {
       throw unwrapDioError(e);
     }

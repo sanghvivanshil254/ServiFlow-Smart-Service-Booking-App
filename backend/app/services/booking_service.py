@@ -7,7 +7,12 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app.core.errors import AppError
-from app.schemas.bookings import BookingCreateRequest, BookingOut, SlotStatusOut
+from app.schemas.bookings import (
+    BookingBatchCreateRequest,
+    BookingCreateRequest,
+    BookingOut,
+    SlotStatusOut,
+)
 from app.services.serializers import serialize_booking
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -55,7 +60,7 @@ async def hydrate_bookings(
 
     service_ids = list({doc["service_id"] for doc in booking_docs})
     services_cursor = db.services.find({"_id": {"$in": service_ids}})
-    services_map = {doc["_id"]: doc for doc in await services_cursor.to_list(length=len(service_ids))}
+    services_map = {doc["_id"]: doc for doc in await services_cursor.to_list(length=max(1, len(service_ids)))}
 
     customers_map: dict = {}
     if include_customer:
@@ -73,29 +78,56 @@ async def hydrate_bookings(
     ]
 
 
+async def _validate_active_services(
+    db: AsyncIOMotorDatabase,
+    raw_service_ids: list[str],
+    *,
+    not_found_code: str,
+    not_found_msg: str,
+) -> list[dict]:
+    if not raw_service_ids:
+        raise AppError(400, "At least one service ID is required", "MISSING_SERVICE_ID")
+
+    service_oids: list[ObjectId] = []
+    for sid in raw_service_ids:
+        if not ObjectId.is_valid(sid):
+            raise AppError(400, "Invalid service ID", "INVALID_ID")
+        oid = ObjectId(sid)
+        if oid not in service_oids:
+            service_oids.append(oid)
+
+    docs = await db.services.find({"_id": {"$in": service_oids}, "is_active": True}).to_list(
+        length=len(service_oids)
+    )
+    by_id = {doc["_id"]: doc for doc in docs}
+    if len(by_id) != len(service_oids):
+        raise AppError(404, not_found_msg, not_found_code)
+    return [by_id[oid] for oid in service_oids]
+
+
 async def get_slots_for_date(
     db: AsyncIOMotorDatabase,
-    service_id: str,
+    service_ids: list[str],
     date_str: str,
 ) -> list[SlotStatusOut]:
-    if not ObjectId.is_valid(service_id):
-        raise AppError(400, "Invalid service ID", "INVALID_ID")
-
     booking_day = _parse_booking_date(date_str)
-    service_oid = ObjectId(service_id)
-    service = await db.services.find_one({"_id": service_oid, "is_active": True})
-    if not service:
-        raise AppError(404, "Service not found", "SERVICE_NOT_FOUND")
+    services = await _validate_active_services(
+        db,
+        service_ids,
+        not_found_code="SERVICE_NOT_FOUND",
+        not_found_msg="Service not found",
+    )
+    service_oids = [svc["_id"] for svc in services]
 
     taken_cursor = db.bookings.find(
         {
-            "service_id": service_oid,
+            "service_id": {"$in": service_oids},
             "booking_date": date_str,
             "status": {"$in": list(ACTIVE_SLOT_STATUSES)},
         },
         {"time_slot": 1},
     )
-    taken_slots = {doc["time_slot"] for doc in await taken_cursor.to_list(length=len(TIME_SLOTS))}
+    taken_slots = {doc["time_slot"] for doc in await taken_cursor.to_list(length=len(TIME_SLOTS) * len(service_oids))}
     now_ist = datetime.now(IST)
 
     return [
@@ -108,53 +140,98 @@ async def get_slots_for_date(
     ]
 
 
-async def create_booking(
+async def _insert_bookings_for_services(
     db: AsyncIOMotorDatabase,
     current_user: dict,
-    payload: BookingCreateRequest,
-) -> BookingOut:
-    if not ObjectId.is_valid(payload.service_id):
-        raise AppError(400, "Invalid service ID", "INVALID_ID")
-
-    if payload.time_slot not in TIME_SLOTS:
+    *,
+    raw_service_ids: list[str],
+    booking_date: str,
+    time_slot: str,
+    address: str,
+    notes: str,
+) -> list[BookingOut]:
+    if time_slot not in TIME_SLOTS:
         raise AppError(400, "Invalid time slot", "INVALID_TIME_SLOT")
 
-    booking_day = _parse_booking_date(payload.booking_date)
+    booking_day = _parse_booking_date(booking_date)
     now_ist = datetime.now(IST)
-    if _is_slot_in_past(booking_day, payload.time_slot, now_ist):
+    if _is_slot_in_past(booking_day, time_slot, now_ist):
         raise AppError(400, "Cannot book a date or time slot in the past", "PAST_SLOT")
 
-    service_oid = ObjectId(payload.service_id)
-    service = await db.services.find_one({"_id": service_oid, "is_active": True})
-    if not service:
-        raise AppError(404, "Service is not available", "SERVICE_UNAVAILABLE")
+    services = await _validate_active_services(
+        db,
+        raw_service_ids,
+        not_found_code="SERVICE_UNAVAILABLE",
+        not_found_msg="Service is not available",
+    )
 
     now_utc = datetime.now(timezone.utc)
-    slot_key = f"{service_oid}|{payload.booking_date}|{payload.time_slot}"
-    doc = {
-        "user_id": ObjectId(current_user["id"]),
-        "service_id": service_oid,
-        "booking_date": payload.booking_date,
-        "time_slot": payload.time_slot,
-        "address": payload.address.strip(),
-        "notes": payload.notes.strip(),
-        "status": "pending",
-        "slot_key": slot_key,
-        "created_at": now_utc,
-        "updated_at": now_utc,
-    }
+    user_oid = ObjectId(current_user["id"])
+    created_docs: list[tuple[dict, dict]] = []
+    inserted_ids: list[ObjectId] = []
 
     try:
-        result = await db.bookings.insert_one(doc)
+        for svc in services:
+            svc_oid = svc["_id"]
+            doc = {
+                "user_id": user_oid,
+                "service_id": svc_oid,
+                "booking_date": booking_date,
+                "time_slot": time_slot,
+                "address": address.strip(),
+                "notes": notes.strip(),
+                "status": "pending",
+                "slot_key": f"{svc_oid}|{booking_date}|{time_slot}",
+                "created_at": now_utc,
+                "updated_at": now_utc,
+            }
+            res = await db.bookings.insert_one(doc)
+            doc["_id"] = res.inserted_id
+            inserted_ids.append(res.inserted_id)
+            created_docs.append((doc, svc))
     except DuplicateKeyError as exc:
+        if inserted_ids:
+            await db.bookings.delete_many({"_id": {"$in": inserted_ids}})
         raise AppError(
             409,
             "That slot is already booked. Please choose another.",
             "SLOT_ALREADY_BOOKED",
         ) from exc
 
-    doc["_id"] = result.inserted_id
-    return serialize_booking(doc, service_doc=service)
+    return [serialize_booking(doc, service_doc=svc) for doc, svc in created_docs]
+
+
+async def create_booking(
+    db: AsyncIOMotorDatabase,
+    current_user: dict,
+    payload: BookingCreateRequest,
+) -> BookingOut:
+    created = await _insert_bookings_for_services(
+        db,
+        current_user,
+        raw_service_ids=[payload.service_id],
+        booking_date=payload.booking_date,
+        time_slot=payload.time_slot,
+        address=payload.address,
+        notes=payload.notes,
+    )
+    return created[0]
+
+
+async def create_batch_bookings(
+    db: AsyncIOMotorDatabase,
+    current_user: dict,
+    payload: BookingBatchCreateRequest,
+) -> list[BookingOut]:
+    return await _insert_bookings_for_services(
+        db,
+        current_user,
+        raw_service_ids=payload.service_ids,
+        booking_date=payload.booking_date,
+        time_slot=payload.time_slot,
+        address=payload.address,
+        notes=payload.notes,
+    )
 
 
 async def list_my_bookings(db: AsyncIOMotorDatabase, current_user: dict) -> list[BookingOut]:

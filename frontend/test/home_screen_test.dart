@@ -126,4 +126,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('OR TAP THE ROOM'), findsOneWidget);
   });
+
+  testWidgets('HomeScreen supports multi-selecting services across rooms and categories',
+      (tester) async {
+    await tester.pumpWidget(_wrapHome());
+    await tester.pumpAndSettle();
+
+    // Select Plumbing service inside Bathroom room
+    await tester.tap(find.text('Bathroom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Select Tap, Mixer & Leak Repair'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 job selected'), findsOneWidget);
+    expect(find.text('Book 1'), findsOneWidget);
+
+    // Go back, pick another service from Bedroom room (different category)
+    await tester.tap(find.text('All rooms'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bedroom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Select Classic Haircut & Grooming'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 jobs selected'), findsOneWidget);
+    expect(find.text('Book 2'), findsOneWidget);
+    expect(find.textContaining('₹798'), findsOneWidget);
+
+    // Tap the Job Bag bar to open the final review sheet and remove one item
+    await tester.tap(find.text('2 jobs selected'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your Job Bag'), findsOneWidget);
+    expect(find.text('Pick date & slot →'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove Tap, Mixer & Leak Repair'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 job selected'), findsOneWidget);
+    expect(find.text('₹499 · 1h · Tap to review & edit'), findsOneWidget);
+
+    // Close sheet and clear remaining bag item
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear bag'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book 1'), findsNothing);
+  });
 }

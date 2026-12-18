@@ -11,6 +11,7 @@ import 'package:serviflow/core/widgets/jobcard/job_tag.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
+import 'package:serviflow/features/booking/presentation/job_bag_provider.dart';
 import 'package:serviflow/features/services/data/service_models.dart';
 import 'package:serviflow/features/services/data/services_repository.dart';
 import 'package:serviflow/features/services/presentation/services_provider.dart';
@@ -89,6 +90,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
+  void _openJobBagSheet(BuildContext context, bool isOffline) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => _JobBagReviewSheet(
+        isOffline: isOffline,
+        onProceedToBook: (services) {
+          Navigator.of(sheetCtx).pop();
+          context.push('/book-bundle', extra: services);
+        },
+      ),
+    );
+  }
+
   List<HouseRoomItem> _buildRooms(AppLocalizations l10n, List<ServiceModel> catalog) {
     return [
       HouseRoomItem(
@@ -129,6 +145,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final searchTerm = ref.watch(searchQueryProvider);
     final recentSearches = ref.watch(recentSearchesProvider);
     final selectedRoom = ref.watch(selectedRoomProvider);
+    final bag = ref.watch(jobBagProvider);
+    final selectedIds = bag.map((s) => s.id).toSet();
 
     final loadedServices = servicesAsync.valueOrNull?.data ?? const <ServiceModel>[];
     if (searchTerm.isEmpty && selectedCat == 'All' && loadedServices.isNotEmpty) {
@@ -146,127 +164,145 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       body: WorkLampBackground(
         child: SafeArea(
-          child: TapRegion(
-            onTapOutside: (_) {
-              if (_searchFocus.hasFocus) {
-                _searchFocus.unfocus();
-                setState(() => _showSuggestions = false);
-              }
-            },
-            child: LayoutBuilder(
-              builder: (context, constraints) => Stack(
-                children: [
-                  AnimatedSwitcher(
-                    duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    child: selectedRoom != null
-                        ? _RoomServicesView(
-                            key: ValueKey('room-$selectedRoom'),
-                            roomKey: selectedRoom,
-                            rooms: _buildRooms(l10n, catalogForRooms),
-                            services: filterServicesForRoom(catalogForRooms, selectedRoom),
-                            isOffline: isOffline,
-                            onBack: () => ref.read(selectedRoomProvider.notifier).state = null,
-                            onRefresh: _refresh,
-                          )
-                        : _ProblemFirstHomeBody(
-                            key: const ValueKey('home-root'),
-                            firstName: _firstName(user?.name),
-                            searchCtrl: _searchCtrl,
-                            searchFocus: _searchFocus,
-                            searchLayerLink: _searchLayerLink,
-                            onSearchChanged: _onSearchChanged,
-                            onSearchSubmitted: _applySearchTerm,
-                            onClearSearch: _clearSearch,
-                            rooms: _buildRooms(l10n, catalogForRooms),
-                            onRoomSelected: (room) {
-                              _searchFocus.unfocus();
-                              ref.read(selectedRoomProvider.notifier).state = room.keyId;
-                            },
-                            recentSearches: recentSearches,
-                            catalogForQuickJobs: catalogForRooms,
-                            onQuickJobTap: _applySearchTerm,
-                            categories: categories,
-                            selectedCategory: selectedCat,
-                            onCategorySelected: (cat) =>
-                                ref.read(selectedCategoryProvider.notifier).state = cat,
-                            searchTerm: searchTerm,
-                            servicesAsync: servicesAsync,
-                            isOffline: isOffline,
-                            onRefresh: _refresh,
-                            onRetry: () => ref.invalidate(servicesListProvider),
-                          ),
-                  ),
-                  if (hasOverlayContent && selectedRoom == null)
-                    CompositedTransformFollower(
-                      link: _searchLayerLink,
-                      showWhenUnlinked: false,
-                      offset: const Offset(0, 60),
-                      child: SizedBox(
-                        width: constraints.maxWidth - 32,
-                        child: Material(
-                          color: jc.raisedSurface,
-                          elevation: 6,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(color: jc.cardBorder, width: 1.5),
-                          ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 240),
-                            child: ListView(
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              children: [
-                                if (_searchCtrl.text.trim().isEmpty && recentSearches.isNotEmpty) ...[
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
-                                    child: Text(
-                                      l10n.recentSearches.toUpperCase(),
-                                      style: AppTheme.mono(context, fontSize: 10.5, color: jc.muted),
-                                    ),
+          child: Column(
+            children: [
+              Expanded(
+                child: TapRegion(
+                  onTapOutside: (_) {
+                    if (_searchFocus.hasFocus) {
+                      _searchFocus.unfocus();
+                      setState(() => _showSuggestions = false);
+                    }
+                  },
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Stack(
+                      children: [
+                        AnimatedSwitcher(
+                          duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 220),
+                          child: selectedRoom != null
+                              ? _RoomServicesView(
+                                  key: ValueKey('room-$selectedRoom'),
+                                  roomKey: selectedRoom,
+                                  rooms: _buildRooms(l10n, catalogForRooms),
+                                  services: filterServicesForRoom(catalogForRooms, selectedRoom),
+                                  isOffline: isOffline,
+                                  selectedIds: selectedIds,
+                                  onToggleService: (s) => ref.read(jobBagProvider.notifier).toggle(s),
+                                  onBack: () => ref.read(selectedRoomProvider.notifier).state = null,
+                                  onRefresh: _refresh,
+                                )
+                              : _ProblemFirstHomeBody(
+                                  key: const ValueKey('home-root'),
+                                  firstName: _firstName(user?.name),
+                                  searchCtrl: _searchCtrl,
+                                  searchFocus: _searchFocus,
+                                  searchLayerLink: _searchLayerLink,
+                                  onSearchChanged: _onSearchChanged,
+                                  onSearchSubmitted: _applySearchTerm,
+                                  onClearSearch: _clearSearch,
+                                  rooms: _buildRooms(l10n, catalogForRooms),
+                                  onRoomSelected: (room) {
+                                    _searchFocus.unfocus();
+                                    ref.read(selectedRoomProvider.notifier).state = room.keyId;
+                                  },
+                                  recentSearches: recentSearches,
+                                  catalogForQuickJobs: catalogForRooms,
+                                  onQuickJobTap: _applySearchTerm,
+                                  categories: categories,
+                                  selectedCategory: selectedCat,
+                                  onCategorySelected: (cat) =>
+                                      ref.read(selectedCategoryProvider.notifier).state = cat,
+                                  searchTerm: searchTerm,
+                                  servicesAsync: servicesAsync,
+                                  selectedIds: selectedIds,
+                                  onToggleService: (s) => ref.read(jobBagProvider.notifier).toggle(s),
+                                  isOffline: isOffline,
+                                  onRefresh: _refresh,
+                                  onRetry: () => ref.invalidate(servicesListProvider),
+                                ),
+                        ),
+                        if (hasOverlayContent && selectedRoom == null)
+                          CompositedTransformFollower(
+                            link: _searchLayerLink,
+                            showWhenUnlinked: false,
+                            offset: const Offset(0, 60),
+                            child: SizedBox(
+                              width: constraints.maxWidth - 32,
+                              child: Material(
+                                color: jc.raisedSurface,
+                                elevation: 6,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  side: BorderSide(color: jc.cardBorder, width: 1.5),
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxHeight: 240),
+                                  child: ListView(
+                                    shrinkWrap: true,
+                                    padding: const EdgeInsets.symmetric(vertical: 6),
+                                    children: [
+                                      if (_searchCtrl.text.trim().isEmpty && recentSearches.isNotEmpty) ...[
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
+                                          child: Text(
+                                            l10n.recentSearches.toUpperCase(),
+                                            style: AppTheme.mono(context, fontSize: 10.5, color: jc.muted),
+                                          ),
+                                        ),
+                                        ...recentSearches.map(
+                                          (term) => ListTile(
+                                            dense: true,
+                                            leading: Icon(Icons.history_rounded, size: 18, color: jc.muted),
+                                            title: Text(term),
+                                            onTap: () => _applySearchTerm(term),
+                                          ),
+                                        ),
+                                      ],
+                                      if (_suggestions.isNotEmpty) ...[
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
+                                          child: Text(
+                                            l10n.suggestions.toUpperCase(),
+                                            style: AppTheme.mono(context, fontSize: 10.5, color: jc.muted),
+                                          ),
+                                        ),
+                                        ..._suggestions.map(
+                                          (s) => ListTile(
+                                            dense: true,
+                                            leading:
+                                                Icon(categoryIcon(s.category), size: 18, color: jc.orange),
+                                            title: Text(s.title),
+                                            subtitle: Text(s.category),
+                                            trailing: Text(
+                                              Formatters.rupee(s.price),
+                                              style: AppTheme.mono(context, fontSize: 13, color: jc.ink),
+                                            ),
+                                            onTap: () => _applySearchTerm(s.title),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
-                                  ...recentSearches.map(
-                                    (term) => ListTile(
-                                      dense: true,
-                                      leading: Icon(Icons.history_rounded, size: 18, color: jc.muted),
-                                      title: Text(term),
-                                      onTap: () => _applySearchTerm(term),
-                                    ),
-                                  ),
-                                ],
-                                if (_suggestions.isNotEmpty) ...[
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
-                                    child: Text(
-                                      l10n.suggestions.toUpperCase(),
-                                      style: AppTheme.mono(context, fontSize: 10.5, color: jc.muted),
-                                    ),
-                                  ),
-                                  ..._suggestions.map(
-                                    (s) => ListTile(
-                                      dense: true,
-                                      leading:
-                                          Icon(categoryIcon(s.category), size: 18, color: jc.orange),
-                                      title: Text(s.title),
-                                      subtitle: Text(s.category),
-                                      trailing: Text(
-                                        Formatters.rupee(s.price),
-                                        style: AppTheme.mono(context, fontSize: 13, color: jc.ink),
-                                      ),
-                                      onTap: () => _applySearchTerm(s.title),
-                                    ),
-                                  ),
-                                ],
-                              ],
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
-            ),
+              if (bag.isNotEmpty)
+                _JobBagBar(
+                  services: bag,
+                  isOffline: isOffline,
+                  onReview: () => _openJobBagSheet(context, isOffline),
+                  onClear: () => ref.read(jobBagProvider.notifier).clear(),
+                  onBook: () => context.push('/book-bundle', extra: bag),
+                ),
+            ],
           ),
         ),
       ),
@@ -292,6 +328,8 @@ class _ProblemFirstHomeBody extends StatelessWidget {
   final ValueChanged<String> onCategorySelected;
   final String searchTerm;
   final AsyncValue<CatalogResult<List<ServiceModel>>> servicesAsync;
+  final Set<String> selectedIds;
+  final ValueChanged<ServiceModel> onToggleService;
   final bool isOffline;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
@@ -315,6 +353,8 @@ class _ProblemFirstHomeBody extends StatelessWidget {
     required this.onCategorySelected,
     required this.searchTerm,
     required this.servicesAsync,
+    required this.selectedIds,
+    required this.onToggleService,
     required this.isOffline,
     required this.onRefresh,
     required this.onRetry,
@@ -489,6 +529,9 @@ class _ProblemFirstHomeBody extends StatelessWidget {
                         priceText: Formatters.rupee(s.price),
                         imageUrl: s.imageUrl,
                         fallbackIcon: categoryIcon(s.category),
+                        isSelected: selectedIds.contains(s.id),
+                        toggleSemanticLabel: l10n.toggleServiceSelection(s.title),
+                        onToggleSelect: () => onToggleService(s),
                         onTap: () => context.push('/services/${s.id}', extra: s),
                       ),
                     ),
@@ -508,6 +551,8 @@ class _RoomServicesView extends StatelessWidget {
   final List<HouseRoomItem> rooms;
   final List<ServiceModel> services;
   final bool isOffline;
+  final Set<String> selectedIds;
+  final ValueChanged<ServiceModel> onToggleService;
   final VoidCallback onBack;
   final Future<void> Function() onRefresh;
 
@@ -517,6 +562,8 @@ class _RoomServicesView extends StatelessWidget {
     required this.rooms,
     required this.services,
     required this.isOffline,
+    required this.selectedIds,
+    required this.onToggleService,
     required this.onBack,
     required this.onRefresh,
   });
@@ -571,11 +618,307 @@ class _RoomServicesView extends StatelessWidget {
                     priceText: Formatters.rupee(s.price),
                     imageUrl: s.imageUrl,
                     fallbackIcon: categoryIcon(s.category),
+                    isSelected: selectedIds.contains(s.id),
+                    toggleSemanticLabel: l10n.toggleServiceSelection(s.title),
+                    onToggleSelect: () => onToggleService(s),
                     onTap: () => context.push('/services/${s.id}', extra: s),
                   ),
                 ),
               );
             }),
+        ],
+      ),
+    );
+  }
+}
+
+class _JobBagBar extends StatelessWidget {
+  final List<ServiceModel> services;
+  final bool isOffline;
+  final VoidCallback onReview;
+  final VoidCallback onClear;
+  final VoidCallback onBook;
+
+  const _JobBagBar({
+    required this.services,
+    required this.isOffline,
+    required this.onReview,
+    required this.onClear,
+    required this.onBook,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
+    final totalPrice = services.fold<double>(0, (sum, s) => sum + s.price);
+    final totalMins = services.fold<int>(0, (sum, s) => sum + s.durationMins);
+
+    return Material(
+      color: jc.raisedSurface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: jc.hairline, width: 1.5)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: onReview,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: jc.orangeTint,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: jc.orange, width: 1.2),
+                          ),
+                          child: Icon(Icons.shopping_bag_outlined, color: jc.orange, size: 18),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      l10n.selectedServicesCount(services.length),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: jc.ink,
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.expand_less_rounded, size: 18, color: jc.muted),
+                                ],
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                '${Formatters.rupee(totalPrice)} · ${Formatters.duration(totalMins)} · ${l10n.reviewBagHint}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.mono(
+                                  context,
+                                  fontSize: 11,
+                                  color: jc.orange,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: onClear,
+                tooltip: l10n.clearBag,
+                icon: Icon(Icons.close_rounded, color: jc.muted),
+              ),
+              const SizedBox(width: 4),
+              FilledButton(
+                onPressed: isOffline ? null : onBook,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                ),
+                child: Text(l10n.bookSelectedCta(services.length)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JobBagReviewSheet extends ConsumerWidget {
+  final bool isOffline;
+  final ValueChanged<List<ServiceModel>> onProceedToBook;
+
+  const _JobBagReviewSheet({
+    required this.isOffline,
+    required this.onProceedToBook,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
+    final services = ref.watch(jobBagProvider);
+    final totalPrice = services.fold<double>(0, (sum, s) => sum + s.price);
+    final totalMins = services.fold<int>(0, (sum, s) => sum + s.durationMins);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: jc.hairline,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.jobBagTitle,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.bundleSummaryCount(
+                        services.length,
+                        Formatters.duration(totalMins).toUpperCase(),
+                      ),
+                      style: AppTheme.mono(context, fontSize: 11.5, color: jc.muted),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: services.isEmpty
+                    ? null
+                    : () {
+                        ref.read(jobBagProvider.notifier).clear();
+                        Navigator.of(context).pop();
+                      },
+                child: Text(l10n.clearBag),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Flexible(
+            child: ListView.separated(
+              shrinkWrap: true,
+              itemCount: services.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final s = services[index];
+                return Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                  decoration: BoxDecoration(
+                    color: jc.paperObject,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: jc.orangeTint,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(categoryIcon(s.category), color: jc.orange, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: jc.onPaperObject,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.mono(
+                                context,
+                                fontSize: 10.5,
+                                color: jc.onPaperObjectMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        Formatters.rupee(s.price),
+                        style: AppTheme.mono(
+                          context,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: jc.orange,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.removeService(s.title),
+                        onPressed: () {
+                          ref.read(jobBagProvider.notifier).remove(s.id);
+                          if (services.length <= 1) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        icon: Icon(Icons.delete_outline_rounded, color: jc.stampRed, size: 20),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(
+                l10n.totalLabel,
+                style: AppTheme.mono(context, fontSize: 12, color: jc.muted),
+              ),
+              const Spacer(),
+              Text(
+                '${Formatters.rupee(totalPrice)} · ${Formatters.duration(totalMins)}',
+                style: AppTheme.mono(
+                  context,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: jc.orange,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: (isOffline || services.isEmpty) ? null : () => onProceedToBook(services),
+            child: Text(l10n.pickDateAndSlot),
+          ),
         ],
       ),
     );

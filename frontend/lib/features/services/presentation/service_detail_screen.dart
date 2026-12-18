@@ -7,6 +7,7 @@ import 'package:serviflow/core/utils/formatters.dart';
 import 'package:serviflow/core/widgets/jobcard/price_sticker.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
+import 'package:serviflow/features/booking/presentation/job_bag_provider.dart';
 import 'package:serviflow/features/services/data/service_models.dart';
 import 'package:serviflow/features/services/presentation/services_provider.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
@@ -45,6 +46,9 @@ class ServiceDetailScreen extends ConsumerWidget {
     }
 
     final isOffline = detailAsync.valueOrNull?.fromCache ?? false;
+    final bag = ref.watch(jobBagProvider);
+    final inBag = bag.any((s) => s.id == service.id);
+    final useBagCheckout = inBag && bag.length > 1;
 
     return Scaffold(
       appBar: AppBar(title: Text(service.category)),
@@ -63,11 +67,42 @@ class ServiceDetailScreen extends ConsumerWidget {
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              child: FilledButton(
-                onPressed: isOffline
-                    ? null
-                    : () => context.push('/book/${service.id}', extra: service),
-                child: Text(l10n.bookNow),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => ref.read(jobBagProvider.notifier).toggle(service),
+                      icon: Icon(
+                        inBag ? Icons.check_rounded : Icons.add_rounded,
+                        size: 18,
+                      ),
+                      label: Text(
+                        inBag ? l10n.addedToBag : l10n.addToBag,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: isOffline
+                          ? null
+                          : () {
+                              if (useBagCheckout) {
+                                context.push('/book-bundle', extra: bag);
+                              } else {
+                                context.push('/book/${service.id}', extra: service);
+                              }
+                            },
+                      child: Text(
+                        useBagCheckout ? l10n.bookSelectedCta(bag.length) : l10n.bookNow,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

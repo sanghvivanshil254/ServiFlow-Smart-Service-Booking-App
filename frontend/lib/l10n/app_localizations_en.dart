@@ -486,4 +486,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationBookingStatusBody(String service, String status) {
     return 'Your booking for $service is now $status.';
   }
+
+  @override
+  String get addToBag => 'Add to bag';
+
+  @override
+  String get addedToBag => 'In bag';
+
+  @override
+  String bookSelectedCta(int count) {
+    return 'Book $count';
+  }
+
+  @override
+  String selectedServicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jobs selected',
+      one: '1 job selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearBag => 'Clear bag';
+
+  @override
+  String moreServicesCount(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String bundleSummaryCount(int count, String duration) {
+    return '$count SERVICES · $duration';
+  }
+
+  @override
+  String toggleServiceSelection(String title) {
+    return 'Select $title';
+  }
+
+  @override
+  String get totalLabel => 'TOTAL';
+
+  @override
+  String get jobBagTitle => 'Your Job Bag';
+
+  @override
+  String get reviewBagHint => 'Tap to review & edit';
+
+  @override
+  String removeService(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String get pickDateAndSlot => 'Pick date & slot →';
 }

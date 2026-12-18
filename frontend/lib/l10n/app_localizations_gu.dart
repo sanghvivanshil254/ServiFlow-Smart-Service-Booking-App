@@ -485,4 +485,61 @@ class AppLocalizationsGu extends AppLocalizations {
   String notificationBookingStatusBody(String service, String status) {
     return 'તમારી $service બુકિંગ હવે $status છે.';
   }
+
+  @override
+  String get addToBag => 'બેગમાં ઉમેરો';
+
+  @override
+  String get addedToBag => 'બેગમાં છે';
+
+  @override
+  String bookSelectedCta(int count) {
+    return '$count બુક કરો';
+  }
+
+  @override
+  String selectedServicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count કામ પસંદ',
+      one: '1 કામ પસંદ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearBag => 'બેગ ખાલી કરો';
+
+  @override
+  String moreServicesCount(int count) {
+    return '+$count વધુ';
+  }
+
+  @override
+  String bundleSummaryCount(int count, String duration) {
+    return '$count સેવાઓ · $duration';
+  }
+
+  @override
+  String toggleServiceSelection(String title) {
+    return '$title પસંદ કરો';
+  }
+
+  @override
+  String get totalLabel => 'કુલ';
+
+  @override
+  String get jobBagTitle => 'તમારી જોબ બેગ';
+
+  @override
+  String get reviewBagHint => 'તપાસવા અને ફેરફાર કરવા ટેપ કરો';
+
+  @override
+  String removeService(String title) {
+    return '$title દૂર કરો';
+  }
+
+  @override
+  String get pickDateAndSlot => 'તારીખ અને સ્લોટ પસંદ કરો →';
 }

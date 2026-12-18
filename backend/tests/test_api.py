@@ -386,3 +386,109 @@ async def test_admin_soft_delete_keeps_booking_history_intact(client: httpx.Asyn
     )
     assert my_bookings.status_code == 200
     assert my_bookings.json()[0]["service"]["title"] == "Full Home Deep Cleaning"
+
+
+async def test_multi_service_bundle_booking_and_slot_locks(client: httpx.AsyncClient):
+    token1, _ = await _register_and_login(client, email="bundle1@example.com")
+    token2, _ = await _register_and_login(client, email="bundle2@example.com", phone="9876500009")
+    svc_ids = client.service_ids  # type: ignore[attr-defined]
+    booking_date = _future_date_str(5)
+
+    # Batch booking across categories creates one independent ticket per service
+    created = await client.post(
+        "/api/bookings/batch",
+        headers={"Authorization": f"Bearer {token1}"},
+        json={
+            "service_ids": svc_ids,
+            "booking_date": booking_date,
+            "time_slot": "01:00 PM",
+            "address": "14 Sunrise Apts, Ahmedabad",
+            "notes": "Bundle test",
+        },
+    )
+    assert created.status_code == 201, created.text
+    tickets = created.json()
+    assert len(tickets) == 2
+    assert [t["service_id"] for t in tickets] == svc_ids
+    assert tickets[0]["id"] != tickets[1]["id"]
+
+    # Combined slots check shows 01:00 PM taken for second service as well
+    slots_single = await client.get(
+        "/api/bookings/slots",
+        headers={"Authorization": f"Bearer {token2}"},
+        params={"service_id": svc_ids[1], "date": booking_date},
+    )
+    assert slots_single.status_code == 200
+    assert {s["time_slot"]: s["taken"] for s in slots_single.json()}["01:00 PM"] is True
+
+    slots_bundle = await client.get(
+        "/api/bookings/slots",
+        headers={"Authorization": f"Bearer {token2}"},
+        params={"service_ids": ",".join(svc_ids), "date": booking_date},
+    )
+    assert slots_bundle.status_code == 200
+    assert {s["time_slot"]: s["taken"] for s in slots_bundle.json()}["01:00 PM"] is True
+
+    # Batch booking colliding on ANY slot must fail 409 without partial creation
+    conflict_date = _future_date_str(6)
+    pre_book = await client.post(
+        "/api/bookings",
+        headers={"Authorization": f"Bearer {token2}"},
+        json={
+            "service_id": svc_ids[1],
+            "booking_date": conflict_date,
+            "time_slot": "02:00 PM",
+            "address": "99 Navrangpura, Ahmedabad",
+        },
+    )
+    assert pre_book.status_code == 201
+
+    batch_conflict = await client.post(
+        "/api/bookings/batch",
+        headers={"Authorization": f"Bearer {token1}"},
+        json={
+            "service_ids": svc_ids,
+            "booking_date": conflict_date,
+            "time_slot": "02:00 PM",
+            "address": "14 Sunrise Apts, Ahmedabad",
+        },
+    )
+    assert batch_conflict.status_code == 409
+    # Verify rollback: service 0 on conflict_date must NOT have been booked
+    slots_clean = await client.get(
+        "/api/bookings/slots",
+        headers={"Authorization": f"Bearer {token1}"},
+        params={"service_id": svc_ids[0], "date": conflict_date},
+    )
+    assert {s["time_slot"]: s["taken"] for s in slots_clean.json()}["02:00 PM"] is False
+
+    # Cancelling ONLY the second ticket frees ONLY service 1 while keeping service 0 active
+    cancelled = await client.patch(
+        f"/api/bookings/{tickets[1]['id']}/cancel",
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert cancelled.status_code == 200
+
+    rebooked = await client.post(
+        "/api/bookings",
+        headers={"Authorization": f"Bearer {token2}"},
+        json={
+            "service_id": svc_ids[1],
+            "booking_date": booking_date,
+            "time_slot": "01:00 PM",
+            "address": "99 Navrangpura, Ahmedabad",
+        },
+    )
+    assert rebooked.status_code == 201
+
+    still_taken = await client.post(
+        "/api/bookings",
+        headers={"Authorization": f"Bearer {token2}"},
+        json={
+            "service_id": svc_ids[0],
+            "booking_date": booking_date,
+            "time_slot": "01:00 PM",
+            "address": "99 Navrangpura, Ahmedabad",
+        },
+    )
+    assert still_taken.status_code == 409

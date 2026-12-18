@@ -152,7 +152,8 @@ class _SwitchableBookingRepo extends BookingRepository {
 
   @override
   Future<List<SlotStatus>> fetchSlots({
-    required String serviceId,
+    String? serviceId,
+    List<String>? serviceIds,
     required String date,
   }) async =>
       const [

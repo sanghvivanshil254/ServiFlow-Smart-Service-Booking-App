@@ -991,6 +991,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your booking for {service} is now {status}.'**
   String notificationBookingStatusBody(String service, String status);
+
+  /// No description provided for @addToBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bag'**
+  String get addToBag;
+
+  /// No description provided for @addedToBag.
+  ///
+  /// In en, this message translates to:
+  /// **'In bag'**
+  String get addedToBag;
+
+  /// No description provided for @bookSelectedCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {count}'**
+  String bookSelectedCta(int count);
+
+  /// No description provided for @selectedServicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 job selected} other{{count} jobs selected}}'**
+  String selectedServicesCount(int count);
+
+  /// No description provided for @clearBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bag'**
+  String get clearBag;
+
+  /// No description provided for @moreServicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String moreServicesCount(int count);
+
+  /// No description provided for @bundleSummaryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SERVICES · {duration}'**
+  String bundleSummaryCount(int count, String duration);
+
+  /// No description provided for @toggleServiceSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {title}'**
+  String toggleServiceSelection(String title);
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL'**
+  String get totalLabel;
+
+  /// No description provided for @jobBagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Job Bag'**
+  String get jobBagTitle;
+
+  /// No description provided for @reviewBagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to review & edit'**
+  String get reviewBagHint;
+
+  /// No description provided for @removeService.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title}'**
+  String removeService(String title);
+
+  /// No description provided for @pickDateAndSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date & slot →'**
+  String get pickDateAndSlot;
 }
 
 class _AppLocalizationsDelegate

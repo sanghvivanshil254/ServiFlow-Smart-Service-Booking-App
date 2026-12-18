@@ -91,12 +91,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: '/booking-confirmed',
+        path: '/book-bundle',
         redirect: (_, state) =>
-            state.extra is BookingModel ? null : '/bookings',
-        builder: (_, state) => BookingConfirmationScreen(
-          booking: state.extra as BookingModel?,
-        ),
+            state.extra is List<ServiceModel> && (state.extra as List<ServiceModel>).isNotEmpty
+                ? null
+                : '/home',
+        builder: (_, state) {
+          final services = state.extra as List<ServiceModel>;
+          return BookServiceScreen(
+            serviceId: services.first.id,
+            initialService: services.first,
+            initialServices: services,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/booking-confirmed',
+        redirect: (_, state) {
+          final extra = state.extra;
+          final hasOne = extra is BookingModel;
+          final hasMany = extra is List<BookingModel> && extra.isNotEmpty;
+          return (hasOne || hasMany) ? null : '/bookings';
+        },
+        builder: (_, state) {
+          final extra = state.extra;
+          if (extra is List<BookingModel>) {
+            return BookingConfirmationScreen(bookings: extra);
+          }
+          return BookingConfirmationScreen(booking: extra as BookingModel?);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) => _AdminShell(navigationShell: navigationShell),

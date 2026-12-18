@@ -410,6 +410,56 @@
         ]
       }
     },
+    "/api/bookings/batch": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Create Batch Bookings",
+        "operationId": "create_batch_bookings_api_bookings_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingBatchCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookingOut"
+                  },
+                  "type": "array",
+                  "title": "Response Create Batch Bookings Api Bookings Batch Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/bookings/my": {
       "get": {
         "tags": [
@@ -456,11 +506,36 @@
           {
             "name": "service_id",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Service Id"
             }
+          },
+          {
+            "name": "service_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated service IDs for bundle slot lookup",
+              "title": "Service Ids"
+            },
+            "description": "Comma-separated service IDs for bundle slot lookup"
           },
           {
             "name": "date",
@@ -888,6 +963,49 @@
           "user"
         ],
         "title": "AuthResponse"
+      },
+      "BookingBatchCreateRequest": {
+        "properties": {
+          "service_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Service Ids"
+          },
+          "booking_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Booking Date"
+          },
+          "time_slot": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Time Slot"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Address"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_ids",
+          "booking_date",
+          "time_slot",
+          "address"
+        ],
+        "title": "BookingBatchCreateRequest"
       },
       "BookingCreateRequest": {
         "properties": {
