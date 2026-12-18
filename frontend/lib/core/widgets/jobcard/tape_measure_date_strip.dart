@@ -100,6 +100,11 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
     final targetOffset = (targetIdx * _itemWidth)
         .clamp(0.0, _scrollController.position.maxScrollExtent);
     if ((_scrollController.offset - targetOffset).abs() > 2) {
+      final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      if (reduceMotion) {
+        _scrollController.jumpTo(targetOffset);
+        return;
+      }
       _isSnapping = true;
       _scrollController
           .animateTo(
@@ -139,7 +144,7 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
         Semantics(
           label: Formatters.monthYearLabel(widget.selectedDate, locale),
           child: Container(
-            height: 80,
+            height: 88,
             decoration: BoxDecoration(
               color: jc.tapeYellow,
               borderRadius: BorderRadius.circular(14),
@@ -187,8 +192,9 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               Container(
-                                width: 46,
-                                height: 46,
+                                width: 48,
+                                height: 50,
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: isSelected ? jc.orange : Colors.transparent,
@@ -197,30 +203,34 @@ class _TapeMeasureDateStripState extends State<TapeMeasureDateStrip> {
                                       ? Border.all(color: AppColors.ink, width: 1.5)
                                       : null,
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      dayNum,
-                                      style: AppTheme.mono(
-                                        context,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: isSelected ? onSelectedPill : AppColors.ink,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        dayNum,
+                                        style: AppTheme.mono(
+                                          context,
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: isSelected ? onSelectedPill : AppColors.ink,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      dayName,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.mono(
-                                        context,
-                                        fontSize: 9,
-                                        color: isSelected
-                                            ? onSelectedPill.withValues(alpha: 0.92)
-                                            : AppColors.ink.withValues(alpha: 0.78),
+                                      Text(
+                                        dayName,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTheme.mono(
+                                          context,
+                                          fontSize: 9,
+                                          color: isSelected
+                                              ? onSelectedPill.withValues(alpha: 0.92)
+                                              : AppColors.ink.withValues(alpha: 0.78),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),

@@ -100,7 +100,7 @@ class BookingHistoryScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '#$ticketCode · ${booking.service?.title ?? 'Service #${booking.serviceId}'}',
+                          '#$ticketCode · ${booking.service?.title ?? l10n.serviceNumberFallback(booking.serviceId)}',
                           style: AppTheme.mono(
                             context,
                             fontSize: 12,
@@ -285,6 +285,7 @@ class _BookingTabList extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: BookingHistoryCard(
+              key: ValueKey(booking.id),
               booking: booking,
               isOffline: isOffline,
               onTap: () => onTapBooking(booking),

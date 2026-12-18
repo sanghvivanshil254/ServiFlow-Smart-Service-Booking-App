@@ -168,7 +168,7 @@ class _AdminShell extends StatelessWidget {
           NavigationDestination(
               icon: const Icon(Icons.build_outlined), label: l10n.navServices),
           NavigationDestination(
-              icon: const Icon(Icons.list_alt_outlined), label: l10n.navBookings),
+              icon: const Icon(Icons.list_alt_outlined), label: l10n.navAdminJobs),
           NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
         ],
       ),

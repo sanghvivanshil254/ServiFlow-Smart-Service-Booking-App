@@ -43,10 +43,11 @@ class _InkStampState extends State<InkStamp> with SingleTickerProviderStateMixin
         final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         if (!reduceMotion) {
           _controller.forward();
+          HapticFeedback.mediumImpact();
         } else {
           _controller.value = 1.0;
+          HapticFeedback.selectionClick();
         }
-        HapticFeedback.mediumImpact();
       });
     } else {
       _controller.value = 1.0;
@@ -60,10 +61,11 @@ class _InkStampState extends State<InkStamp> with SingleTickerProviderStateMixin
       final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       if (!reduceMotion) {
         _controller.forward(from: 0);
+        HapticFeedback.mediumImpact();
       } else {
         _controller.value = 1.0;
+        HapticFeedback.selectionClick();
       }
-      HapticFeedback.mediumImpact();
     }
   }
 

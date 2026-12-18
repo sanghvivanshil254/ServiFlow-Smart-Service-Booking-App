@@ -459,4 +459,20 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get tapCounterHint => 'કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો';
+
+  @override
+  String serviceNumberFallback(String id) {
+    return 'સેવા #$id';
+  }
+
+  @override
+  String get customerFallback => 'ગ્રાહક';
+
+  @override
+  String barcodeSemanticLabel(String code) {
+    return 'બારકોડ $code';
+  }
+
+  @override
+  String get toolboxSemanticsLabel => 'ટૂલબોક્સ ચિત્ર';
 }

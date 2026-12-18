@@ -244,7 +244,7 @@ class _DashboardPendingRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#$ticketCode · ${booking.customer?.name ?? 'Customer'}',
+                      '#$ticketCode · ${booking.customer?.name ?? l10n.customerFallback}',
                       style: AppTheme.mono(
                         context,
                         fontSize: 11,
@@ -253,7 +253,7 @@ class _DashboardPendingRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      booking.service?.title ?? 'Service #${booking.serviceId}',
+                      booking.service?.title ?? l10n.serviceNumberFallback(booking.serviceId),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(

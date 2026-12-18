@@ -22,7 +22,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   bool _saving = false;
-  bool _seeded = false;
+  String? _seededUserId;
 
   @override
   void dispose() {
@@ -67,10 +67,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
 
-    if (user != null && !_seeded) {
+    if (user != null && _seededUserId != user.id) {
       _nameCtrl.text = user.name;
       _phoneCtrl.text = user.phone;
-      _seeded = true;
+      _passwordCtrl.clear();
+      _seededUserId = user.id;
     }
 
     if (user == null) {

@@ -142,5 +142,10 @@
   "roleCustomer": "ગ્રાહક",
   "roleAdmin": "એડમિન",
   "counterDone": "પૂર્ણ",
-  "tapCounterHint": "કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો"
+  "tapCounterHint": "કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો",
+  "navAdminJobs": "કામ",
+  "serviceNumberFallback": "સેવા #{id}",
+  "customerFallback": "ગ્રાહક",
+  "barcodeSemanticLabel": "બારકોડ {code}",
+  "toolboxSemanticsLabel": "ટૂલબોક્સ ચિત્ર"
 }

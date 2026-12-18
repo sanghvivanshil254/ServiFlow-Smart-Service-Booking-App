@@ -74,7 +74,7 @@ class TicketCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                booking.service?.title ?? 'Service #${booking.serviceId}',
+                booking.service?.title ?? l10n.serviceNumberFallback(booking.serviceId),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: jc.onPaperObject,
@@ -118,7 +118,7 @@ class TicketCard extends StatelessWidget {
               ),
               const SizedBox(height: 36),
               Semantics(
-                label: 'Barcode $ticketCode',
+                label: l10n.barcodeSemanticLabel(ticketCode),
                 child: SizedBox(
                   height: 44,
                   width: double.infinity,

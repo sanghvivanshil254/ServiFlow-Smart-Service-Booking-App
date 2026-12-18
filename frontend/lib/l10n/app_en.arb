@@ -172,5 +172,20 @@
   "roleCustomer": "CUSTOMER",
   "roleAdmin": "ADMIN",
   "counterDone": "Done",
-  "tapCounterHint": "TAP A COUNTER TO FILTER JOBS"
+  "tapCounterHint": "TAP A COUNTER TO FILTER JOBS",
+  "navAdminJobs": "Jobs",
+  "serviceNumberFallback": "Service #{id}",
+  "@serviceNumberFallback": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "customerFallback": "Customer",
+  "barcodeSemanticLabel": "Barcode {code}",
+  "@barcodeSemanticLabel": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "toolboxSemanticsLabel": "Toolbox illustration"
 }

@@ -955,6 +955,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TAP A COUNTER TO FILTER JOBS'**
   String get tapCounterHint;
+
+  /// No description provided for @serviceNumberFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Service #{id}'**
+  String serviceNumberFallback(String id);
+
+  /// No description provided for @customerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerFallback;
+
+  /// No description provided for @barcodeSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode {code}'**
+  String barcodeSemanticLabel(String code);
+
+  /// No description provided for @toolboxSemanticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Toolbox illustration'**
+  String get toolboxSemanticsLabel;
 }
 
 class _AppLocalizationsDelegate

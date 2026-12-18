@@ -23,7 +23,7 @@ class AppColors {
   static const Color nightHairline = Color(0xFF26424A);
   static const Color nightMuted = Color(0xFF8CA8AE);
   static const Color nightOrange = Color(0xFFFF7A2E);
-  static const Color nightHatch = Color(0xFF2E4E57);
+  static const Color nightHatch = Color(0xFF426D79);
 
   // Lifted status colours for dark surfaces
   static const Color nightPending = Color(0xFFF59E0B);
@@ -551,6 +551,10 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: tokens.hairline, thickness: 1),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: tokens.orange,
+        foregroundColor: tokens.onOrange,
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: tokens.orange,
         linearTrackColor: tokens.hairline,

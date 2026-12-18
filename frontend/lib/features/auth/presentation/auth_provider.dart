@@ -12,7 +12,9 @@ final authProvider = AsyncNotifierProvider<AuthNotifier, AuthUser?>(
 class AuthNotifier extends AsyncNotifier<AuthUser?> {
   @override
   Future<AuthUser?> build() async {
-    ref.read(unauthorizedHandlerProvider.notifier).state = forceLogoutLocally;
+    Future.microtask(() {
+      ref.read(unauthorizedHandlerProvider.notifier).state = forceLogoutLocally;
+    });
     final storage = ref.read(secureStorageProvider);
     final token = await storage.readToken();
     if (token == null || token.isEmpty) {
@@ -22,6 +24,7 @@ class AuthNotifier extends AsyncNotifier<AuthUser?> {
       return await ref.read(authRepositoryProvider).me();
     } catch (_) {
       await storage.clearToken();
+      await ref.read(localCacheProvider).clearUserSessionCaches();
       return null;
     }
   }

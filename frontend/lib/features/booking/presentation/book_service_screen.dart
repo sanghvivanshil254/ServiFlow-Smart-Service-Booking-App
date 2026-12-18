@@ -66,8 +66,12 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
   }
 
   void _triggerSlotShake() {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion) {
+      HapticFeedback.selectionClick();
+      return;
+    }
     HapticFeedback.heavyImpact();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
     _shakeCtrl.forward(from: 0);
   }
 

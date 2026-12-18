@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
+import 'package:serviflow/l10n/app_localizations.dart';
 
 /// Playful empty state featuring a custom-painted hardware toolbox illustration.
 class ToolboxEmptyState extends StatelessWidget {
@@ -17,6 +18,7 @@ class ToolboxEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final jc = context.jobColors;
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -24,7 +26,7 @@ class ToolboxEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Semantics(
-              label: 'Toolbox illustration',
+              label: l10n?.toolboxSemanticsLabel ?? 'Toolbox',
               child: SizedBox(
                 width: 96,
                 height: 76,

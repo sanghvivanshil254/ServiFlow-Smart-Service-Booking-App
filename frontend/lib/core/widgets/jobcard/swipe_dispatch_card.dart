@@ -79,7 +79,12 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
 
   Future<void> _triggerAction(String target) async {
     if (_inFlight || !widget.allowedNextStatuses.contains(target)) return;
-    HapticFeedback.mediumImpact();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion) {
+      HapticFeedback.selectionClick();
+    } else {
+      HapticFeedback.mediumImpact();
+    }
     setState(() {
       _dragX = 0;
       _inFlight = true;
@@ -146,7 +151,9 @@ class _SwipeDispatchCardState extends State<SwipeDispatchCard> {
           onHorizontalDragEnd: canSwipe ? _onDragEnd : null,
           onHorizontalDragCancel: canSwipe ? _onDragCancel : null,
           child: AnimatedContainer(
-            duration: _dragX == 0 ? const Duration(milliseconds: 180) : Duration.zero,
+            duration: (_dragX == 0 && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false))
+                ? const Duration(milliseconds: 180)
+                : Duration.zero,
             transform: Matrix4.translationValues(_dragX, 0, 0),
             child: Material(
               color: jc.paperObject,

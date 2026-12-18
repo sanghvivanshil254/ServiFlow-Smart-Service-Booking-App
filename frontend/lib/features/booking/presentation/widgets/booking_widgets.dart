@@ -94,7 +94,7 @@ class SlotGrid extends StatelessWidget {
   }
 }
 
-class BookingHistoryCard extends StatelessWidget {
+class BookingHistoryCard extends StatefulWidget {
   final BookingModel booking;
   final bool isOffline;
   final VoidCallback? onCancel;
@@ -119,12 +119,28 @@ class BookingHistoryCard extends StatelessWidget {
       };
 
   @override
+  State<BookingHistoryCard> createState() => _BookingHistoryCardState();
+}
+
+class _BookingHistoryCardState extends State<BookingHistoryCard> {
+  bool _animateStamp = false;
+
+  @override
+  void didUpdateWidget(covariant BookingHistoryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.booking.status.toLowerCase() != widget.booking.status.toLowerCase()) {
+      _animateStamp = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final jc = context.jobColors;
     final locale = Localizations.localeOf(context).languageCode;
+    final booking = widget.booking;
     final statusLower = booking.status.toLowerCase();
-    final canCancel = statusLower == 'pending' && onCancel != null;
+    final canCancel = statusLower == 'pending' && widget.onCancel != null;
     final showPendingOnlyNote = statusLower == 'approved';
     final service = booking.service;
     final fallbackIcon = categoryIcon(service?.category ?? '');
@@ -138,7 +154,7 @@ class BookingHistoryCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -187,7 +203,7 @@ class BookingHistoryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          service?.title ?? 'Service #${booking.serviceId}',
+                          service?.title ?? l10n.serviceNumberFallback(booking.serviceId),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -200,8 +216,9 @@ class BookingHistoryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   InkStamp(
-                    label: localizedStatus(booking.status, l10n).toUpperCase(),
+                    label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
                     color: jc.paperObjectStatusColor(booking.status),
+                    animate: _animateStamp,
                     fontSize: 10,
                     angle: -0.05,
                   ),
@@ -258,7 +275,7 @@ class BookingHistoryCard extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
-                    onPressed: isOffline ? null : onCancel,
+                    onPressed: widget.isOffline ? null : widget.onCancel,
                     icon: const Icon(Icons.close_rounded, size: 18),
                     label: Text(l10n.cancelBooking),
                     style: OutlinedButton.styleFrom(

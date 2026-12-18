@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/widgets/jobcard/entrance_fade_slide.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
@@ -50,11 +51,13 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       ),
                 ),
                 const SizedBox(height: 18),
-                TicketCard(
-                  booking: booking,
-                  statusLabel: l10n.statusPending.toUpperCase(),
-                  footerNote: l10n.bookingConfirmedSubtitle,
-                  animateStamp: true,
+                EntranceFadeSlide(
+                  child: TicketCard(
+                    booking: booking,
+                    statusLabel: l10n.statusPending.toUpperCase(),
+                    footerNote: l10n.bookingConfirmedSubtitle,
+                    animateStamp: true,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(

@@ -315,7 +315,7 @@ class _ServiceFormSheetState extends ConsumerState<_ServiceFormSheet> {
     _durationCtrl = TextEditingController(text: e != null ? '${e.durationMins}' : '60');
     _imageCtrl = TextEditingController(
       text: e?.imageUrl ??
-          'https://images.unsplash.com/photo-1581578731548-c6464f3cc3b6?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
     );
     _isActive = e?.isActive ?? true;
   }

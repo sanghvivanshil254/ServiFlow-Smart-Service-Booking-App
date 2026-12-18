@@ -103,6 +103,7 @@ class AdminBookingsScreen extends ConsumerWidget {
                       itemBuilder: (context, index) {
                         final booking = bookings[index];
                         return AdminBookingCard(
+                          key: ValueKey(booking.id),
                           booking: booking,
                           onAction: (next) => _updateStatus(context, ref, booking.id, next),
                         );
@@ -119,7 +120,7 @@ class AdminBookingsScreen extends ConsumerWidget {
   }
 }
 
-class AdminBookingCard extends StatelessWidget {
+class AdminBookingCard extends StatefulWidget {
   final BookingModel booking;
   final FutureOr<void> Function(String) onAction;
 
@@ -130,9 +131,25 @@ class AdminBookingCard extends StatelessWidget {
   });
 
   @override
+  State<AdminBookingCard> createState() => _AdminBookingCardState();
+}
+
+class _AdminBookingCardState extends State<AdminBookingCard> {
+  bool _animateStamp = false;
+
+  @override
+  void didUpdateWidget(covariant AdminBookingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.booking.status.toLowerCase() != widget.booking.status.toLowerCase()) {
+      _animateStamp = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final jc = context.jobColors;
+    final booking = widget.booking;
     final locale = Localizations.localeOf(context).languageCode;
     final nextStatuses = allowedNextStatuses(booking.status);
     final ticketCode = formatTicketNumber(booking.id);
@@ -141,7 +158,7 @@ class AdminBookingCard extends StatelessWidget {
     return SwipeDispatchCard(
       key: ValueKey('${booking.id}_${booking.status}'),
       allowedNextStatuses: nextStatuses,
-      onAction: onAction,
+      onAction: widget.onAction,
       approveLabel: l10n.approveAction,
       completeLabel: l10n.completeAction,
       rejectLabel: l10n.rejectAction,
@@ -166,7 +183,7 @@ class AdminBookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      booking.service?.title ?? 'Service #${booking.serviceId}',
+                      booking.service?.title ?? l10n.serviceNumberFallback(booking.serviceId),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: jc.onPaperObject,
@@ -179,6 +196,7 @@ class AdminBookingCard extends StatelessWidget {
               InkStamp(
                 label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
                 color: jc.paperObjectStatusColor(booking.status),
+                animate: _animateStamp,
                 fontSize: 10.5,
                 angle: -0.05,
               ),

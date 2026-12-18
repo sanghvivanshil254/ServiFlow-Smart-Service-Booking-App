@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/entrance_fade_slide.dart';
 import 'package:serviflow/core/widgets/jobcard/house_room_picker.dart';
 import 'package:serviflow/core/widgets/jobcard/job_tag.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
@@ -156,7 +157,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               builder: (context, constraints) => Stack(
                 children: [
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
                     child: selectedRoom != null
                         ? _RoomServicesView(
                             key: ValueKey('room-$selectedRoom'),
@@ -331,20 +334,27 @@ class _ProblemFirstHomeBody extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
         children: [
           if (isOffline) const OfflineBanner(),
-          Text(
-            l10n.greetingNamaste(firstName),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: jc.muted),
-          ),
-          const SizedBox(height: 4),
-          RichText(
-            text: TextSpan(
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                  ),
+          EntranceFadeSlide(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextSpan(text: '${l10n.homeHeadlineLead}\n', style: TextStyle(color: jc.ink)),
-                TextSpan(text: l10n.homeHeadlineAccent, style: TextStyle(color: jc.orange)),
+                Text(
+                  l10n.greetingNamaste(firstName),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: jc.muted),
+                ),
+                const SizedBox(height: 4),
+                RichText(
+                  text: TextSpan(
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                        ),
+                    children: [
+                      TextSpan(text: '${l10n.homeHeadlineLead}\n', style: TextStyle(color: jc.ink)),
+                      TextSpan(text: l10n.homeHeadlineAccent, style: TextStyle(color: jc.orange)),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -466,22 +476,24 @@ class _ProblemFirstHomeBody extends StatelessWidget {
                 );
               }
               return Column(
-                children: items
-                    .map(
-                      (s) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: JobTag(
-                          title: s.title,
-                          metaLine:
-                              '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
-                          priceText: Formatters.rupee(s.price),
-                          imageUrl: s.imageUrl,
-                          fallbackIcon: categoryIcon(s.category),
-                          onTap: () => context.push('/services/${s.id}', extra: s),
-                        ),
+                children: List.generate(items.length, (i) {
+                  final s = items[i];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: EntranceFadeSlide(
+                      delayMs: (i.clamp(0, 6)) * 30,
+                      child: JobTag(
+                        title: s.title,
+                        metaLine:
+                            '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
+                        priceText: Formatters.rupee(s.price),
+                        imageUrl: s.imageUrl,
+                        fallbackIcon: categoryIcon(s.category),
+                        onTap: () => context.push('/services/${s.id}', extra: s),
                       ),
-                    )
-                    .toList(),
+                    ),
+                  );
+                }),
               );
             },
           ),
@@ -546,20 +558,24 @@ class _RoomServicesView extends StatelessWidget {
           if (services.isEmpty)
             EmptyStateView(icon: room.icon, message: l10n.emptyServices)
           else
-            ...services.map(
-              (s) => Padding(
+            ...List.generate(services.length, (i) {
+              final s = services[i];
+              return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: JobTag(
-                  title: s.title,
-                  metaLine:
-                      '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
-                  priceText: Formatters.rupee(s.price),
-                  imageUrl: s.imageUrl,
-                  fallbackIcon: categoryIcon(s.category),
-                  onTap: () => context.push('/services/${s.id}', extra: s),
+                child: EntranceFadeSlide(
+                  delayMs: (i.clamp(0, 6)) * 30,
+                  child: JobTag(
+                    title: s.title,
+                    metaLine:
+                        '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
+                    priceText: Formatters.rupee(s.price),
+                    imageUrl: s.imageUrl,
+                    fallbackIcon: categoryIcon(s.category),
+                    onTap: () => context.push('/services/${s.id}', extra: s),
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
         ],
       ),
     );

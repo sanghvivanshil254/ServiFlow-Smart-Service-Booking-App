@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serviflow/core/notifications/notification_service.dart';
 import 'package:serviflow/core/storage/local_cache_service.dart';
@@ -22,20 +23,33 @@ final myBookingsProvider =
 
 class MyBookingsNotifier extends AsyncNotifier<CatalogResult<List<BookingModel>>> {
   Timer? _pollTimer;
+  _BookingsLifecycleObserver? _lifecycleObserver;
+  bool _isPaused = false;
+
+  @visibleForTesting
+  bool get isPollingActive => _pollTimer?.isActive ?? false;
 
   @override
   Future<CatalogResult<List<BookingModel>>> build() async {
+    _lifecycleObserver?.dispose();
+    _lifecycleObserver = _BookingsLifecycleObserver(
+      onPause: pausePolling,
+      onResume: resumePolling,
+    );
     ref.onDispose(() {
       _pollTimer?.cancel();
       _pollTimer = null;
+      _lifecycleObserver?.dispose();
+      _lifecycleObserver = null;
     });
 
     final user = ref.watch(authProvider).valueOrNull;
     if (user == null || user.isAdmin) {
-      _pollTimer?.cancel();
+      pausePolling();
       return const CatalogResult([]);
     }
 
+    _isPaused = false;
     _startPolling();
     return _fetchAndDetectChanges();
   }
@@ -45,6 +59,20 @@ class MyBookingsNotifier extends AsyncNotifier<CatalogResult<List<BookingModel>>
     _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
       await refreshSilently();
     });
+  }
+
+  void pausePolling() {
+    _isPaused = true;
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  Future<void> resumePolling() async {
+    final user = ref.read(authProvider).valueOrNull;
+    if (user == null || user.isAdmin) return;
+    _isPaused = false;
+    _startPolling();
+    await refreshSilently();
   }
 
   Future<CatalogResult<List<BookingModel>>> _fetchAndDetectChanges() async {
@@ -76,6 +104,7 @@ class MyBookingsNotifier extends AsyncNotifier<CatalogResult<List<BookingModel>>
   }
 
   Future<void> refreshSilently() async {
+    if (_isPaused) return;
     try {
       final updated = await _fetchAndDetectChanges();
       state = AsyncData(updated);
@@ -92,5 +121,32 @@ class MyBookingsNotifier extends AsyncNotifier<CatalogResult<List<BookingModel>>
   Future<void> cancelBooking(String bookingId) async {
     await ref.read(bookingRepositoryProvider).cancelBooking(bookingId);
     await reload();
+  }
+}
+
+class _BookingsLifecycleObserver with WidgetsBindingObserver {
+  final VoidCallback onPause;
+  final Future<void> Function() onResume;
+
+  _BookingsLifecycleObserver({required this.onPause, required this.onResume}) {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        onPause();
+      case AppLifecycleState.resumed:
+        unawaited(onResume());
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
   }
 }

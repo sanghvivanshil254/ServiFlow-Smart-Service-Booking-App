@@ -460,4 +460,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapCounterHint => 'TAP A COUNTER TO FILTER JOBS';
+
+  @override
+  String serviceNumberFallback(String id) {
+    return 'Service #$id';
+  }
+
+  @override
+  String get customerFallback => 'Customer';
+
+  @override
+  String barcodeSemanticLabel(String code) {
+    return 'Barcode $code';
+  }
+
+  @override
+  String get toolboxSemanticsLabel => 'Toolbox illustration';
 }
