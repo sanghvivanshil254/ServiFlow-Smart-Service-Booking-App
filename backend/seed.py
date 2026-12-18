@@ -1,9 +1,13 @@
+import argparse
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from app.core.security import hash_password
 from app.db.indexes import ensure_indexes
 from app.db.mongo import close_client, get_database
+
+IST = ZoneInfo("Asia/Kolkata")
 
 SEED_USERS = [
     {
@@ -20,7 +24,16 @@ SEED_USERS = [
         "password": "User@123",
         "role": "customer",
     },
+    {
+        "name": "Riya Shah",
+        "email": "user2@serviflow.com",
+        "phone": "9876543212",
+        "password": "User2@123",
+        "role": "customer",
+    },
 ]
+
+OFFICIAL_CUSTOMER_EMAILS = ["user@serviflow.com", "user2@serviflow.com"]
 
 SEED_SERVICES = [
     {
@@ -121,51 +134,151 @@ SEED_SERVICES = [
     },
 ]
 
+DEMO_BOOKINGS = [
+    {
+        "service_title": "Split AC Foam-Jet Servicing",
+        "days_ahead": 1,
+        "time_slot": "10:00 AM",
+        "address": "Flat 14, Sunrise Apts, Navrangpura, Ahmedabad",
+        "notes": "Outdoor unit is near the balcony",
+        "status": "pending",
+    },
+    {
+        "service_title": "Tap, Mixer & Leak Repair",
+        "days_ahead": 2,
+        "time_slot": "11:00 AM",
+        "address": "B-204, Shivalik Heights, Bodakdev, Ahmedabad",
+        "notes": "Kitchen sink mixer dripping",
+        "status": "approved",
+    },
+    {
+        "service_title": "Full Home Deep Cleaning",
+        "days_ahead": 3,
+        "time_slot": "09:00 AM",
+        "address": "42, Green Park Bungalows, Satellite, Ahmedabad",
+        "notes": "Focus on living room windows",
+        "status": "completed",
+    },
+    {
+        "service_title": "Ceiling Fan & Light Installation",
+        "days_ahead": 4,
+        "time_slot": "04:00 PM",
+        "address": "18, Gulmohar Terrace, Vastrapur, Ahmedabad",
+        "notes": "Bring 6ft ladder",
+        "status": "rejected",
+    },
+    {
+        "service_title": "Door Lock & Hinge Alignment",
+        "days_ahead": 5,
+        "time_slot": "02:00 PM",
+        "address": "7, Heritage Homes, Prahlad Nagar, Ahmedabad",
+        "notes": "Main door mortise lock",
+        "status": "cancelled",
+    },
+]
 
-async def seed() -> None:
+
+async def seed(*, reset: bool = False, demo: bool = False) -> None:
     db = get_database()
     await ensure_indexes(db)
     now = datetime.now(timezone.utc)
+    do_reset = reset or demo
+
+    if do_reset:
+        await db.bookings.delete_many({})
+        await db.users.delete_many(
+            {"role": "customer", "email": {"$nin": OFFICIAL_CUSTOMER_EMAILS}}
+        )
 
     for user in SEED_USERS:
-        await db.users.update_one(
-            {"email": user["email"]},
-            {
-                "$setOnInsert": {
-                    "name": user["name"],
-                    "email": user["email"],
-                    "phone": user["phone"],
-                    "password_hash": hash_password(user["password"]),
-                    "role": user["role"],
-                    "created_at": now,
-                }
-            },
-            upsert=True,
+        user_fields = {
+            "name": user["name"],
+            "email": user["email"],
+            "phone": user["phone"],
+            "password_hash": hash_password(user["password"]),
+            "role": user["role"],
+        }
+        update = (
+            {"$set": user_fields, "$setOnInsert": {"created_at": now}}
+            if do_reset
+            else {"$setOnInsert": {**user_fields, "created_at": now}}
         )
+        await db.users.update_one({"email": user["email"]}, update, upsert=True)
 
     for svc in SEED_SERVICES:
-        await db.services.update_one(
-            {"title": svc["title"]},
-            {
-                "$setOnInsert": {
-                    "title": svc["title"],
-                    "category": svc["category"],
-                    "description": svc["description"],
-                    "price": svc["price"],
-                    "duration_mins": svc["duration_mins"],
-                    "image_url": svc["image_url"],
-                    "is_active": True,
-                    "created_at": now,
-                }
-            },
-            upsert=True,
+        svc_fields = {
+            "title": svc["title"],
+            "category": svc["category"],
+            "description": svc["description"],
+            "price": svc["price"],
+            "duration_mins": svc["duration_mins"],
+            "image_url": svc["image_url"],
+            "is_active": True,
+        }
+        update = (
+            {"$set": svc_fields, "$setOnInsert": {"created_at": now}}
+            if do_reset
+            else {"$setOnInsert": {**svc_fields, "created_at": now}}
         )
+        await db.services.update_one({"title": svc["title"]}, update, upsert=True)
+
+    demo_count = 0
+    if demo:
+        demo_user = await db.users.find_one({"email": "user@serviflow.com"})
+        if not demo_user:
+            raise RuntimeError("Demo customer user@serviflow.com missing after seed")
+        ist_today = datetime.now(IST).date()
+        docs: list[dict] = []
+        for idx, item in enumerate(DEMO_BOOKINGS):
+            svc_doc = await db.services.find_one({"title": item["service_title"]})
+            if not svc_doc:
+                raise RuntimeError(f"Seed service missing: {item['service_title']}")
+            booking_date = (ist_today + timedelta(days=item["days_ahead"])).strftime("%Y-%m-%d")
+            created_ts = now - timedelta(hours=5 - idx)
+            doc = {
+                "user_id": demo_user["_id"],
+                "service_id": svc_doc["_id"],
+                "booking_date": booking_date,
+                "time_slot": item["time_slot"],
+                "address": item["address"],
+                "notes": item["notes"],
+                "status": item["status"],
+                "created_at": created_ts,
+                "updated_at": now,
+            }
+            if item["status"] in ("pending", "approved"):
+                doc["slot_key"] = f"{svc_doc['_id']}|{booking_date}|{item['time_slot']}"
+            docs.append(doc)
+        if docs:
+            await db.bookings.insert_many(docs)
+            demo_count = len(docs)
 
     users_count = await db.users.count_documents({})
     services_count = await db.services.count_documents({"is_active": True})
-    print(f"Seed complete: {users_count} users, {services_count} active services.")
+    bookings_count = await db.bookings.count_documents({})
+    print(
+        f"Seed complete (reset={do_reset}, demo={demo}): "
+        f"{users_count} users, {services_count} active services, "
+        f"{bookings_count} bookings (inserted {demo_count} demo)."
+    )
     await close_client()
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Seed ServiFlow database.")
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Delete all bookings and non-official customers, then reseed official accounts and services.",
+    )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Perform --reset and insert 5 sample bookings (one per status) for user@serviflow.com.",
+    )
+    args = parser.parse_args()
+    asyncio.run(seed(reset=args.reset, demo=args.demo))
+
+
 if __name__ == "__main__":
-    asyncio.run(seed())
+    main()

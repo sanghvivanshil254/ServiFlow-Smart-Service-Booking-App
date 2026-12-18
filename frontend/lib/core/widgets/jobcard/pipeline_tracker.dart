@@ -27,7 +27,8 @@ List<PipelineStepData> computePipelineStages(
   DateTime? nowUtc,
 }) {
   final status = booking.status.toLowerCase();
-  final requestedTime = DateFormat('h:mm a').format(booking.createdAt.toLocal());
+  final requestedIst = booking.createdAt.toUtc().add(const Duration(hours: 5, minutes: 30));
+  final requestedTime = DateFormat('h:mm a').format(requestedIst);
   final slotText = '${Formatters.displayDate(booking.bookingDate)} · ${booking.timeSlot}';
 
   if (status == 'rejected' || status == 'cancelled') {
@@ -72,7 +73,7 @@ List<PipelineStepData> computePipelineStages(
   }
 
   if (status == 'approved') {
-    final isScheduledFuture = _isBookingSlotFutureIst(booking, nowUtc ?? DateTime.now().toUtc());
+    final isScheduledFuture = _isBookingSlotFutureIst(booking, nowUtc);
     return [
       PipelineStepData(
         title: l10n.stageRequested,
@@ -122,10 +123,18 @@ List<PipelineStepData> computePipelineStages(
   ];
 }
 
-bool _isBookingSlotFutureIst(BookingModel booking, DateTime nowUtc) {
+bool _isBookingSlotFutureIst(BookingModel booking, DateTime? nowUtc) {
   try {
-    final nowIst = nowUtc.add(const Duration(hours: 5, minutes: 30));
+    final nowIst = nowUtc != null
+        ? nowUtc.add(const Duration(hours: 5, minutes: 30))
+        : Formatters.istNow();
+    final todayIst = nowUtc != null
+        ? DateTime(nowIst.year, nowIst.month, nowIst.day)
+        : Formatters.istToday();
     final day = DateFormat('yyyy-MM-dd').parseStrict(booking.bookingDate);
+    final bookingDay = DateTime(day.year, day.month, day.day);
+    if (bookingDay.isBefore(todayIst)) return false;
+    if (bookingDay.isAfter(todayIst)) return true;
     final slotTime = DateFormat('hh:mm a').parseStrict(booking.timeSlot);
     final slotIst = DateTime(day.year, day.month, day.day, slotTime.hour, slotTime.minute);
     final currentIstWall = DateTime(
@@ -295,7 +304,7 @@ class _PipelineNode extends StatelessWidget {
           width: 28,
           height: 28,
           decoration: BoxDecoration(color: jc.verifiedGreen, shape: BoxShape.circle),
-          child: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+          child: Icon(Icons.check_rounded, size: 16, color: jc.onOrange),
         );
       case PipelineStepState.current:
         return AnimatedBuilder(
@@ -328,7 +337,7 @@ class _PipelineNode extends StatelessWidget {
           width: 28,
           height: 28,
           decoration: BoxDecoration(color: jc.stampRed, shape: BoxShape.circle),
-          child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
+          child: Icon(Icons.close_rounded, size: 16, color: jc.onOrange),
         );
     }
   }

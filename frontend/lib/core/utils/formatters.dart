@@ -1,9 +1,13 @@
 import 'package:intl/intl.dart';
 
 class Formatters {
+  /// Current date and time in IST (`Asia/Kolkata`) to match backend validation.
+  static DateTime istNow() =>
+      DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+
   /// Current calendar date in IST (`Asia/Kolkata`) to match backend validation.
   static DateTime istToday() {
-    final ist = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+    final ist = istNow();
     return DateTime(ist.year, ist.month, ist.day);
   }
 
