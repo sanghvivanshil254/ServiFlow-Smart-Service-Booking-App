@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/validators.dart';
 import 'package:serviflow/features/auth/presentation/auth_provider.dart';
+import 'package:serviflow/features/auth/presentation/widgets/auth_job_book_shell.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -54,108 +56,87 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.registerTitle)),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.registerSubtitle,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 20),
-                    if (_errorMsg != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _errorMsg!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    TextFormField(
-                      controller: _nameCtrl,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l10n.nameLabel,
-                        prefixIcon: const Icon(Icons.person_outline),
-                      ),
-                      validator: (v) => Validators.requiredField(v, label: l10n.nameLabel),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l10n.emailLabel,
-                        prefixIcon: const Icon(Icons.email_outlined),
-                      ),
-                      validator: Validators.email,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l10n.phoneLabel,
-                        prefixIcon: const Icon(Icons.phone_outlined),
-                      ),
-                      validator: Validators.phone,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _passwordCtrl,
-                      obscureText: _obscure,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: l10n.passwordLabel,
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: Validators.password,
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : Text(l10n.registerButton),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: _submitting ? null : () => context.go('/login'),
-                      child: Text(l10n.haveAccountPrompt),
-                    ),
-                  ],
+    final jc = context.jobColors;
+    return AuthJobBookScaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _submitting ? null : () => context.go('/login'),
+        ),
+      ),
+      title: l10n.registerTitle,
+      subtitle: l10n.registerSubtitle,
+      errorMessage: _errorMsg,
+      formBody: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _nameCtrl,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.nameLabel,
+                prefixIcon: const Icon(Icons.person_outline),
+              ),
+              validator: (v) =>
+                  Validators.requiredField(v, label: l10n.nameLabel, l10n: l10n),
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.emailLabel,
+                prefixIcon: const Icon(Icons.email_outlined),
+              ),
+              validator: (v) => Validators.email(v, l10n: l10n),
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.phoneLabel,
+                prefixIcon: const Icon(Icons.phone_outlined),
+              ),
+              validator: (v) => Validators.phone(v, l10n: l10n),
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _passwordCtrl,
+              obscureText: _obscure,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submitting ? null : _submit(),
+              decoration: InputDecoration(
+                labelText: l10n.passwordLabel,
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                  onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
+              validator: (v) => Validators.password(v, l10n: l10n),
             ),
-          ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _submitting ? null : _submit,
+              child: _submitting
+                  ? SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: jc.onOrange),
+                    )
+                  : Text(l10n.registerButton),
+            ),
+          ],
         ),
+      ),
+      footerAction: TextButton(
+        onPressed: _submitting ? null : () => context.go('/login'),
+        child: Text(l10n.haveAccountPrompt),
       ),
     );
   }

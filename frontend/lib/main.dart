@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:serviflow/core/notifications/notification_service.dart';
 import 'package:serviflow/core/router/app_router.dart';
 import 'package:serviflow/core/storage/local_cache_service.dart';
@@ -10,6 +11,7 @@ import 'package:serviflow/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   await LocalCacheService.init();
 
   final container = ProviderContainer();
@@ -38,8 +40,8 @@ class ServiFlowApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'ServiFlow',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(locale: locale),
+      darkTheme: AppTheme.dark(locale: locale),
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

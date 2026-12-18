@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
+import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
+import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 class StatusBadge extends StatelessWidget {
@@ -21,22 +24,12 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.forStatus(status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Text(
-        _localizedLabel(context),
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-      ),
+    final color = context.jobColors.statusColor(status);
+    return InkStamp(
+      label: _localizedLabel(context),
+      color: color,
+      fontSize: 10.5,
+      angle: -0.05,
     );
   }
 }
@@ -47,23 +40,27 @@ class OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.statusPending.withValues(alpha: 0.14),
+        color: jc.tapeYellow.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.statusPending.withValues(alpha: 0.4)),
+        border: Border.all(color: jc.cardBorder, width: 1.2),
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: AppColors.statusPending, size: 20),
+          Icon(Icons.cloud_off_rounded, color: jc.ink, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               l10n.offlineBanner,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: jc.ink,
+                  ),
             ),
           ),
         ],
@@ -88,26 +85,10 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 52, color: Theme.of(context).colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
-        ),
-      ),
+    return ToolboxEmptyState(
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
   }
 }
@@ -125,26 +106,32 @@ class ErrorStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.statusCancelled),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline_rounded, size: 44, color: jc.stampRed),
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l10n.retryButton),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n.retryButton),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -159,19 +146,7 @@ class SkeletonListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45);
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: count,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, __) => Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: base,
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-    );
+    return PaperSkeleton(count: count, height: height);
   }
 }
 

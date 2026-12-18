@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/price_sticker.dart';
+import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/services/data/service_models.dart';
 import 'package:serviflow/features/services/presentation/services_provider.dart';
@@ -22,40 +24,51 @@ class ServiceDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
     final detailAsync = ref.watch(serviceDetailProvider(serviceId));
     final service = detailAsync.valueOrNull?.data ?? initialService;
 
     if (service == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: detailAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => ErrorStateView(
-            message: err.toString(),
-            onRetry: () => ref.invalidate(serviceDetailProvider(serviceId)),
+        body: WorkLampBackground(
+          child: detailAsync.when(
+            loading: () => const SkeletonListView(count: 3),
+            error: (err, _) => ErrorStateView(
+              message: err.toString(),
+              onRetry: () => ref.invalidate(serviceDetailProvider(serviceId)),
+            ),
+            data: (res) => _ServiceDetailBody(service: res.data, isOffline: res.fromCache),
           ),
-          data: (res) => _ServiceDetailBody(service: res.data, isOffline: res.fromCache),
         ),
       );
     }
 
+    final isOffline = detailAsync.valueOrNull?.fromCache ?? false;
+
     return Scaffold(
       appBar: AppBar(title: Text(service.category)),
-      body: _ServiceDetailBody(
-        service: service,
-        isOffline: detailAsync.valueOrNull?.fromCache ?? false,
+      body: WorkLampBackground(
+        child: _ServiceDetailBody(
+          service: service,
+          isOffline: isOffline,
+        ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
-            onPressed: (detailAsync.valueOrNull?.fromCache ?? false)
-                ? null
-                : () => context.push('/book/${service.id}', extra: service),
-            child: Text(
-              l10n.bookNow,
-              style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w800),
+      bottomNavigationBar: Material(
+        color: jc.raisedSurface,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: jc.hairline, width: 1.2)),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: FilledButton(
+                onPressed: isOffline
+                    ? null
+                    : () => context.push('/book/${service.id}', extra: service),
+                child: Text(l10n.bookNow),
+              ),
             ),
           ),
         ),
@@ -72,61 +85,187 @@ class _ServiceDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final jc = context.jobColors;
+    final l10n = AppLocalizations.of(context)!;
+    final priceText = Formatters.rupee(service.price);
+
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        if (isOffline) const OfflineBanner(),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: 220,
-            width: double.infinity,
-            child: CachedNetworkImage(
-              imageUrl: service.imageUrl,
-              fit: BoxFit.cover,
-              errorWidget: (_, __, ___) => Container(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                child: Icon(categoryIcon(service.category), size: 64, color: AppColors.primary),
+        if (isOffline) ...[
+          const OfflineBanner(),
+          const SizedBox(height: 12),
+        ],
+        // Tag-style hero card with punched corner hole + PriceSticker
+        Container(
+          decoration: BoxDecoration(
+            color: jc.paperObject,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              SizedBox(
+                height: 220,
+                width: double.infinity,
+                child: CachedNetworkImage(
+                  imageUrl: service.imageUrl,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => Container(
+                    color: jc.orangeTint,
+                    child: Icon(
+                      categoryIcon(service.category),
+                      size: 64,
+                      color: jc.orange,
+                    ),
+                  ),
+                  errorWidget: (_, __, ___) => Container(
+                    color: jc.orangeTint,
+                    child: Icon(
+                      categoryIcon(service.category),
+                      size: 64,
+                      color: jc.orange,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              Positioned(
+                top: 14,
+                left: 14,
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: jc.paper,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 14,
+                bottom: 14,
+                child: PriceSticker(priceText: priceText),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Chip(label: Text(service.category)),
-            const Spacer(),
-            Text(
-              Formatters.rupee(service.price),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 18),
         Text(
           service.title,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            const Icon(Icons.schedule_rounded, size: 18, color: AppColors.primary),
-            const SizedBox(width: 6),
-            Text(Formatters.duration(service.durationMins)),
-          ],
+        const SizedBox(height: 16),
+        // Spec sheet card (TRADE, DURATION, RATE)
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: jc.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: jc.cardBorder, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              _SpecRow(
+                label: l10n.specTrade,
+                value: service.category,
+                icon: categoryIcon(service.category),
+              ),
+              Divider(height: 20, color: jc.hairline),
+              _SpecRow(
+                label: l10n.specDuration,
+                value: Formatters.duration(service.durationMins),
+                icon: Icons.schedule_rounded,
+              ),
+              Divider(height: 20, color: jc.hairline),
+              _SpecRow(
+                label: l10n.specRate,
+                value: priceText,
+                icon: Icons.sell_outlined,
+                highlightValue: true,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              service.description,
-              style: Theme.of(context).textTheme.bodyLarge,
+        // Job description paper card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: jc.paperObject,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: jc.paperObjectBorder, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.aboutThisJob,
+                style: AppTheme.mono(
+                  context,
+                  fontSize: 11,
+                  color: jc.onPaperObjectMuted,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                service.description,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: jc.onPaperObject,
+                      height: 1.45,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SpecRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final bool highlightValue;
+
+  const _SpecRow({
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.highlightValue = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final jc = context.jobColors;
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: jc.orange),
+        const SizedBox(width: 10),
+        Text(
+          label,
+          style: AppTheme.mono(
+            context,
+            fontSize: 11.5,
+            color: jc.muted,
+            letterSpacing: 0.9,
+          ),
+        ),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTheme.mono(
+              context,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: highlightValue ? jc.orange : jc.ink,
             ),
           ),
         ),

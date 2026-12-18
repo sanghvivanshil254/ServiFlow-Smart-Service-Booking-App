@@ -15,13 +15,13 @@ class AppLocalizationsGu extends AppLocalizations {
   String get loginTitle => 'ફરી સ્વાગત છે';
 
   @override
-  String get loginSubtitle => 'વિશ્વસનીય ઘરેલુ સેવાઓ બુક કરવા સાઇન ઇન કરો';
+  String get loginSubtitle => 'તમારી જોબ બુકમાં સાઇન ઇન કરો';
 
   @override
-  String get registerTitle => 'નવું ખાતું બનાવો';
+  String get registerTitle => 'નવું ખાતું ખોલો';
 
   @override
-  String get registerSubtitle => 'સેકન્ડોમાં ServiFlow સાથે જોડાઓ';
+  String get registerSubtitle => 'સેકન્ડોમાં તમારી જોબ બુક શરૂ કરો';
 
   @override
   String get emailLabel => 'ઇમેઇલ';
@@ -60,19 +60,22 @@ class AppLocalizationsGu extends AppLocalizations {
   String get navHome => 'હોમ';
 
   @override
-  String get navBookings => 'બુકિંગ્સ';
+  String get navBookings => 'મારા કામ';
 
   @override
-  String get navProfile => 'પ્રોફાઇલ';
+  String get navProfile => 'હું';
 
   @override
-  String get navDashboard => 'ડેશબોર્ડ';
+  String get navDashboard => 'બોર્ડ';
 
   @override
-  String get navServices => 'સેવાઓ';
+  String get navServices => 'ભાવપત્રક';
 
   @override
-  String get searchHint => 'સેવા શોધો (જેમ કે AC, પ્લમ્બિંગ)...';
+  String get navAdminJobs => 'કામ';
+
+  @override
+  String get searchHint => 'નળ ટપકે છે, પંખાનો અવાજ...';
 
   @override
   String get recentSearches => 'તાજેતરની શોધ';
@@ -87,32 +90,31 @@ class AppLocalizationsGu extends AppLocalizations {
   String get bookNow => 'હવે બુક કરો';
 
   @override
-  String get confirmBooking => 'બુકિંગ કન્ફર્મ કરો';
+  String get confirmBooking => 'બુકિંગ પાક્કું કરો';
 
   @override
   String get selectDate => 'તારીખ પસંદ કરો';
 
   @override
-  String get selectTimeSlot => 'સમય સ્લોટ પસંદ કરો';
+  String get selectTimeSlot => 'સમય પસંદ કરો';
 
   @override
-  String get takenLabel => 'બુક થયેલ';
+  String get takenLabel => 'બુક';
 
   @override
   String get addressLabel => 'સેવાનું સરનામું';
 
   @override
-  String get notesLabel => 'ટેક્નિશિયન માટે નોંધ (વૈકલ્પિક)';
+  String get notesLabel => 'કારીગર માટે નોંધ (વૈકલ્પિક)';
 
   @override
-  String get bookingConfirmedTitle => 'બુકિંગ કન્ફર્મ થયું!';
+  String get bookingConfirmedTitle => 'તમારું જોબ કાર્ડ';
 
   @override
-  String get bookingConfirmedSubtitle =>
-      'તમારી વિનંતી એડમિનની મંજૂરી માટે બાકી છે.';
+  String get bookingConfirmedSubtitle => 'ડિસ્પેચર તપાસ કરી રહ્યા છે';
 
   @override
-  String get viewBookings => 'મારા બુકિંગ્સ જુઓ';
+  String get viewBookings => 'આ કામ ટ્રેક કરો';
 
   @override
   String get tabUpcoming => 'આગામી';
@@ -121,16 +123,17 @@ class AppLocalizationsGu extends AppLocalizations {
   String get tabCompleted => 'પૂર્ણ';
 
   @override
-  String get tabCancelled => 'રદ થયેલ';
+  String get tabCancelled => 'રદ';
 
   @override
   String get cancelBooking => 'બુકિંગ રદ કરો';
 
   @override
-  String get cancelConfirmTitle => 'આ બુકિંગ રદ કરવું છે?';
+  String get cancelConfirmTitle => 'આ કામ રદ કરવું છે?';
 
   @override
-  String get cancelConfirmBody => 'ફક્ત પેન્ડિંગ બુકિંગ જ રદ કરી શકાય છે.';
+  String get cancelConfirmBody =>
+      'ફક્ત પેન્ડિંગ બુકિંગ જ રદ થઈ શકે છે, જેથી સ્લોટ ખાલી થશે.';
 
   @override
   String get keepBooking => 'રાખો';
@@ -155,40 +158,41 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'ઑફલાઇન — સાચવેલ ડેટા બતાવાય છે. બુકિંગ ક્રિયાઓ બંધ છે.';
+      'ઑફલાઇન — સાચવેલ વિગતો દેખાય છે. બુકિંગ બદલી શકાશે નહીં.';
 
   @override
   String get retryButton => 'ફરી પ્રયાસ કરો';
 
   @override
-  String get emptyServices => 'કોઈ સેવા મળી નથી';
+  String get emptyServices =>
+      'ટૂલબૉક્સ ખાલી છે. હમણાં કંઈ બગડ્યું નથી, નજર ન લાગે!';
 
   @override
-  String get emptyBookings => 'આ વિભાગમાં કોઈ બુકિંગ નથી';
+  String get emptyBookings => 'ટૂલબૉક્સ ખાલી છે. આ વિભાગમાં કોઈ કામ નથી.';
 
   @override
-  String get appearanceTitle => 'દેખાવ (થીમ)';
+  String get appearanceTitle => 'શિફ્ટ થીમ';
 
   @override
-  String get themeSystem => 'સિસ્ટમ';
+  String get themeSystem => 'ઓટો';
 
   @override
-  String get themeLight => 'લાઇટ';
+  String get themeLight => 'ડે શિફ્ટ';
 
   @override
-  String get themeDark => 'ડાર્ક';
+  String get themeDark => 'નાઇટ શિફ્ટ';
 
   @override
   String get languageTitle => 'ભાષા';
 
   @override
-  String get adminDashboardTitle => 'એડમિન ડેશબોર્ડ';
+  String get adminDashboardTitle => 'ડિસ્પેચ બોર્ડ';
 
   @override
-  String get manageServicesTitle => 'સેવા સંચાલન';
+  String get manageServicesTitle => 'ભાવપત્રક';
 
   @override
-  String get manageBookingsTitle => 'બુકિંગ સંચાલન';
+  String get manageBookingsTitle => 'કામ';
 
   @override
   String get approveAction => 'મંજૂર કરો';
@@ -200,20 +204,285 @@ class AppLocalizationsGu extends AppLocalizations {
   String get completeAction => 'પૂર્ણ કરો';
 
   @override
-  String get addService => 'સેવા ઉમેરો';
+  String get addService => 'નવી સેવા';
 
   @override
-  String get editService => 'સેવા સંપાદિત કરો';
+  String get editService => 'સેવા સુધારો';
 
   @override
-  String get deleteService => 'સેવા નિષ્ક્રિય કરો';
+  String get deleteService => 'સેવા બંધ કરો';
 
   @override
-  String get inactiveBadge => 'નિષ્ક્રિય';
+  String get inactiveBadge => 'શેલ્ફ બહાર';
 
   @override
-  String get slotTakenError => 'આ સ્લોટ હમણાં જ બુક થઈ ગયો છે, બીજો પસંદ કરો.';
+  String get slotTakenError => 'આ સમય હમણાં જ બુક થઈ ગયો, બીજો પસંદ કરો.';
 
   @override
-  String get cannotReachServer => 'સર્વર સાથે જોડાઈ શકાયું નથી. કનેક્શન તપાસો.';
+  String get cannotReachServer => 'સર્વર સાથે સંપર્ક થયો નથી. ઇન્ટરનેટ તપાસો.';
+
+  @override
+  String valFieldRequired(String label) {
+    return '$label લખવું જરૂરી છે';
+  }
+
+  @override
+  String get valEmailRequired => 'ઇમેઇલ લખવો જરૂરી છે';
+
+  @override
+  String get valEmailInvalid => 'સાચો ઇમેઇલ લખો';
+
+  @override
+  String get valPasswordRequired => 'પાસવર્ડ લખવો જરૂરી છે';
+
+  @override
+  String get valPasswordRule => 'ઓછામાં ઓછા ૮ અક્ષર અને એક આંકડો રાખો';
+
+  @override
+  String get valPhoneInvalid => 'ફોન નંબર બરાબર ૧૦ આંકડાનો હોવો જોઈએ';
+
+  @override
+  String valPositiveNumber(String label) {
+    return '$label ૦ કરતાં વધારે હોવું જોઈએ';
+  }
+
+  @override
+  String valPositiveInt(String label) {
+    return '$label પૂર્ણ આંકડો હોવો જોઈએ';
+  }
+
+  @override
+  String get valAddressMin => 'પૂરું સરનામું લખો (ઓછામાં ઓછા ૫ અક્ષર)';
+
+  @override
+  String get valDescriptionMin => 'વિગત ઓછામાં ઓછા ૫ અક્ષરની લખો';
+
+  @override
+  String get profileUpdated => 'પ્રોફાઇલ અપડેટ થઈ ગઈ';
+
+  @override
+  String deactivateConfirmBody(String title) {
+    return '\"$title\" બંધ કરવી છે? જૂના બુકિંગ્સ સચવાયેલા રહેશે.';
+  }
+
+  @override
+  String notePrefix(String notes) {
+    return 'નોંધ: $notes';
+  }
+
+  @override
+  String noServicesMatch(String query) {
+    return '\"$query\" માટે કોઈ સેવા મળી નથી';
+  }
+
+  @override
+  String get toolboxEmptyTitle =>
+      'ટૂલબૉક્સ ખાલી છે. હમણાં કંઈ બગડ્યું નથી, નજર ન લાગે!';
+
+  @override
+  String get jobCardHeader => 'જોબ કાર્ડ';
+
+  @override
+  String get whenLabel => 'ક્યારે';
+
+  @override
+  String get whereLabel => 'ક્યાં';
+
+  @override
+  String get showToPro => 'કારીગરને આ કાર્ડ બતાવો';
+
+  @override
+  String get dispatcherReviewing => 'ડિસ્પેચર મંજૂરી માટે તપાસે છે';
+
+  @override
+  String get trackThisJob => 'આ કામ ટ્રેક કરો';
+
+  @override
+  String get backHome => 'હોમ પર જાઓ';
+
+  @override
+  String get pipelineTitle => 'કામની સ્થિતિ';
+
+  @override
+  String get stageRequested => 'વિનંતી મોકલાઈ';
+
+  @override
+  String get stageDispatcherApproved => 'ડિસ્પેચરે મંજૂર કર્યું';
+
+  @override
+  String get stageScheduled => 'કારીગર નક્કી થયો';
+
+  @override
+  String get stageFixed => 'કામ પૂર્ણ';
+
+  @override
+  String get stageRateYourPro => 'કારીગરને રેટિંગ આપો';
+
+  @override
+  String get cancelOnlyPendingHint =>
+      'ફક્ત પેન્ડિંગ હોય ત્યાં સુધી જ રદ કરી શકાય';
+
+  @override
+  String greetingNamaste(String name) {
+    return 'નમસ્તે, $name';
+  }
+
+  @override
+  String get homeHeadlineLead => 'આજે ઘરમાં';
+
+  @override
+  String get homeHeadlineAccent => 'શું રિપેર કરવાનું છે?';
+
+  @override
+  String get orTapRoom => 'અથવા રૂમ પસંદ કરો';
+
+  @override
+  String get quickJobs => 'ઝડપી કામ';
+
+  @override
+  String get browseByTrade => 'કેટેગરી મુજબ જુઓ';
+
+  @override
+  String get pickWhatsWrong => 'કઈ સેવા જોઈએ છે તે પસંદ કરો';
+
+  @override
+  String fixesCount(int count) {
+    return '$count સેવાઓ';
+  }
+
+  @override
+  String get roomKitchen => 'રસોડું';
+
+  @override
+  String get roomBathroom => 'બાથરૂમ';
+
+  @override
+  String get roomLiving => 'લિવિંગ રૂમ';
+
+  @override
+  String get roomBedroom => 'બેડરૂમ';
+
+  @override
+  String get allRoomsBack => 'બધા રૂમ';
+
+  @override
+  String get whenProCome => 'કારીગર ક્યારે આવી શકે?';
+
+  @override
+  String get whereProCome => 'કારીગરને ક્યાં મોકલવા?';
+
+  @override
+  String get periodMorning => 'સવાર';
+
+  @override
+  String get periodAfternoon => 'બપોર';
+
+  @override
+  String get periodEvening => 'સાંજ';
+
+  @override
+  String lockSlotCta(String date, String time) {
+    return '$date · $time પાક્કું કરો →';
+  }
+
+  @override
+  String get selectSlotFirst => 'પહેલાં સમય પસંદ કરો';
+
+  @override
+  String get dispatchBoardHeader => 'ડિસ્પેચ બોર્ડ';
+
+  @override
+  String get swipeHint => 'જમણે સ્વાઇપ → મંજૂર · ડાબે → નામંજૂર';
+
+  @override
+  String get swipeCompleteHint => 'જમણે સ્વાઇપ → પૂર્ણ · ડાબે → નામંજૂર';
+
+  @override
+  String get rateCardSubtitle => 'તમારી યાદીમાં ઉપલબ્ધ સેવાઓ';
+
+  @override
+  String get onShelf => 'ચાલુ છે';
+
+  @override
+  String get offShelf => 'બંધ છે';
+
+  @override
+  String get fieldTitle => 'સેવાનું નામ';
+
+  @override
+  String get fieldCategory => 'કેટેગરી';
+
+  @override
+  String get fieldPriceInr => 'ભાવ (₹)';
+
+  @override
+  String get fieldDurationMins => 'સમય (મિનિટ)';
+
+  @override
+  String get fieldImageUrl => 'ઇમેજ URL';
+
+  @override
+  String get fieldDescription => 'વિગત';
+
+  @override
+  String get specTrade => 'શ્રેણી';
+
+  @override
+  String get specDuration => 'સમયગાળો';
+
+  @override
+  String get specRate => 'દર';
+
+  @override
+  String get aboutThisJob => 'કામની વિગત';
+
+  @override
+  String get bookingSummaryLabel => 'કામનો સારાંશ';
+
+  @override
+  String get selectSlotButtonHint => 'સમય પસંદ કરો';
+
+  @override
+  String get workerIdHeader => 'ઓળખ કાર્ડ';
+
+  @override
+  String get profileEditHeader => 'સંપર્ક વિગતો';
+
+  @override
+  String get roleCustomer => 'ગ્રાહક';
+
+  @override
+  String get roleAdmin => 'એડમિન';
+
+  @override
+  String get counterDone => 'પૂર્ણ';
+
+  @override
+  String get tapCounterHint => 'કામ ફિલ્ટર કરવા કાઉન્ટર પર ટેપ કરો';
+
+  @override
+  String serviceNumberFallback(String id) {
+    return 'સેવા #$id';
+  }
+
+  @override
+  String get customerFallback => 'ગ્રાહક';
+
+  @override
+  String barcodeSemanticLabel(String code) {
+    return 'બારકોડ $code';
+  }
+
+  @override
+  String get toolboxSemanticsLabel => 'ટૂલબોક્સ ચિત્ર';
+
+  @override
+  String notificationBookingStatusTitle(String status) {
+    return 'કામની સ્થિતિ: $status';
+  }
+
+  @override
+  String notificationBookingStatusBody(String service, String status) {
+    return 'તમારી $service બુકિંગ હવે $status છે.';
+  }
 }

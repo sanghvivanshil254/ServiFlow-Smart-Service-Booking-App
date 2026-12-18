@@ -35,6 +35,16 @@ class LocalCacheService {
     return decoded.cast<Map<String, dynamic>>();
   }
 
+  Future<void> saveServiceDetail(String id, Map<String, dynamic> service) async {
+    await _box?.put('cached_service_detail_$id', jsonEncode(service));
+  }
+
+  Map<String, dynamic>? getCachedServiceDetail(String id) {
+    final raw = _box?.get('cached_service_detail_$id');
+    if (raw == null || raw.isEmpty) return null;
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
+
   Future<void> saveCategories(List<String> categories) async {
     await _box?.put(_categoriesKey, jsonEncode(categories));
   }

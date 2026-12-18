@@ -2,112 +2,286 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
+import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/flip_counter.dart';
+import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
+import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
+import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
+import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/admin/presentation/admin_providers.dart';
+import 'package:serviflow/features/booking/data/booking_models.dart';
+import 'package:serviflow/features/booking/presentation/widgets/booking_widgets.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
+  void _openFilteredBookings(BuildContext context, WidgetRef ref, String statusKey) {
+    ref.read(adminBookingFilterProvider.notifier).state = statusKey;
+    context.go('/admin/bookings');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final jc = context.jobColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookingsAsync = ref.watch(adminAllBookingsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.adminDashboardTitle)),
-      body: bookingsAsync.when(
-        loading: () => const SkeletonListView(count: 4, height: 88),
-        error: (err, _) => ErrorStateView(
-          message: err.toString(),
-          onRetry: () => ref.invalidate(adminAllBookingsProvider),
-        ),
-        data: (bookings) {
-          final counts = <String, int>{
-            'pending': 0,
-            'approved': 0,
-            'completed': 0,
-            'rejected': 0,
-            'cancelled': 0,
-          };
-          for (final b in bookings) {
-            counts[b.status] = (counts[b.status] ?? 0) + 1;
-          }
+      body: WorkLampBackground(
+        child: bookingsAsync.when(
+          loading: () => const PaperSkeleton(count: 4, height: 88),
+          error: (err, _) => ErrorStateView(
+            message: err.toString(),
+            onRetry: () => ref.invalidate(adminAllBookingsProvider),
+          ),
+          data: (bookings) {
+            final counts = <String, int>{
+              'pending': 0,
+              'approved': 0,
+              'completed': 0,
+              'rejected': 0,
+              'cancelled': 0,
+            };
+            for (final b in bookings) {
+              counts[b.status] = (counts[b.status] ?? 0) + 1;
+            }
+            final pendingPreview = bookings
+                .where((b) => b.status.toLowerCase() == 'pending')
+                .take(3)
+                .toList();
 
-          final items = [
-            ('pending', l10n.statusPending, Icons.hourglass_top_rounded),
-            ('approved', l10n.statusApproved, Icons.check_circle_outline_rounded),
-            ('completed', l10n.statusCompleted, Icons.task_alt_rounded),
-            ('rejected', l10n.statusRejected, Icons.cancel_outlined),
-            ('cancelled', l10n.statusCancelled, Icons.block_rounded),
-          ];
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(adminAllBookingsProvider);
-              await ref.read(adminAllBookingsProvider.future);
-            },
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.45,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final (statusKey, label, icon) = items[index];
-                    final color = AppColors.forStatus(statusKey);
-                    final count = counts[statusKey] ?? 0;
-
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          ref.read(adminBookingFilterProvider.notifier).state = statusKey;
-                          context.go('/admin/bookings');
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Icon(icon, color: color),
-                                  Text(
-                                    '$count',
-                                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          color: color,
-                                        ),
-                                  ),
-                                ],
+            return RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(adminAllBookingsProvider);
+                await ref.read(adminAllBookingsProvider.future);
+              },
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                children: [
+                  // Dark split-flap dispatch board header
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: jc.dispatchHeaderBg,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isDark ? jc.cardBorder : jc.dispatchHeaderBg,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              l10n.dispatchBoardHeader,
+                              style: AppTheme.mono(
+                                context,
+                                fontSize: 11.5,
+                                color: jc.dispatchHeaderInk.withValues(alpha: 0.72),
+                                letterSpacing: 1.2,
                               ),
-                              Text(
-                                label,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: jc.orange,
+                                shape: BoxShape.circle,
                               ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FlipCounter(
+                                count: counts['pending'] ?? 0,
+                                label: l10n.statusPending,
+                                valueColor: AppColors.nightPending,
+                                onTap: () => _openFilteredBookings(context, ref, 'pending'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FlipCounter(
+                                count: counts['approved'] ?? 0,
+                                label: l10n.statusApproved,
+                                valueColor: AppColors.nightApproved,
+                                onTap: () => _openFilteredBookings(context, ref, 'approved'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FlipCounter(
+                                count: counts['completed'] ?? 0,
+                                label: l10n.counterDone,
+                                valueColor: AppColors.nightCompleted,
+                                onTap: () => _openFilteredBookings(context, ref, 'completed'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FlipCounter(
+                                count: counts['rejected'] ?? 0,
+                                label: l10n.statusRejected,
+                                valueColor: AppColors.nightRejected,
+                                compact: true,
+                                onTap: () => _openFilteredBookings(context, ref, 'rejected'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FlipCounter(
+                                count: counts['cancelled'] ?? 0,
+                                label: l10n.statusCancelled,
+                                valueColor: jc.dispatchHeaderInk.withValues(alpha: 0.8),
+                                compact: true,
+                                onTap: () => _openFilteredBookings(context, ref, 'cancelled'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.tapCounterHint,
+                          style: AppTheme.mono(
+                            context,
+                            fontSize: 10,
+                            color: jc.dispatchHeaderInk.withValues(alpha: 0.6),
+                            letterSpacing: 0.9,
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Text(
+                        l10n.statusPending.toUpperCase(),
+                        style: AppTheme.mono(
+                          context,
+                          fontSize: 11.5,
+                          color: jc.muted,
+                          letterSpacing: 1.0,
+                        ),
                       ),
-                    );
-                  },
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => _openFilteredBookings(context, ref, 'all'),
+                        child: Text(l10n.manageBookingsTitle),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  if (pendingPreview.isEmpty)
+                    SizedBox(
+                      height: 220,
+                      child: EmptyStateView(
+                        icon: Icons.event_available_rounded,
+                        message: l10n.emptyBookings,
+                      ),
+                    )
+                  else
+                    for (final b in pendingPreview)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _DashboardPendingRow(
+                          booking: b,
+                          onTap: () => _openFilteredBookings(context, ref, 'pending'),
+                        ),
+                      ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardPendingRow extends StatelessWidget {
+  final BookingModel booking;
+  final VoidCallback onTap;
+
+  const _DashboardPendingRow({required this.booking, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final jc = context.jobColors;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final ticketCode = formatTicketNumber(booking.id);
+
+    return Material(
+      color: jc.paperObject,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: jc.paperObjectBorder, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '#$ticketCode · ${booking.customer?.name ?? l10n.customerFallback}',
+                      style: AppTheme.mono(
+                        context,
+                        fontSize: 11,
+                        color: jc.onPaperObjectMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      booking.service?.title ?? l10n.serviceNumberFallback(booking.serviceId),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: jc.onPaperObject,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${Formatters.displayDate(booking.bookingDate, locale)} · ${booking.timeSlot}',
+                      style: AppTheme.mono(
+                        context,
+                        fontSize: 12,
+                        color: jc.onPaperObjectMuted,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              ),
+              const SizedBox(width: 10),
+              InkStamp(
+                label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
+                color: jc.paperObjectStatusColor(booking.status),
+                fontSize: 10,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

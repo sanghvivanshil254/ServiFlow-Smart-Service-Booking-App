@@ -102,10 +102,16 @@ class ServicesRepository {
   Future<CatalogResult<ServiceModel>> fetchServiceById(String id) async {
     try {
       final res = await _dio.get('/api/services/$id');
-      return CatalogResult(ServiceModel.fromJson(res.data as Map<String, dynamic>));
+      final raw = res.data as Map<String, dynamic>;
+      await _cache.saveServiceDetail(id, raw);
+      return CatalogResult(ServiceModel.fromJson(raw));
     } catch (e) {
       final err = unwrapDioError(e);
       if (err.isOffline) {
+        final detailCached = _cache.getCachedServiceDetail(id);
+        if (detailCached != null) {
+          return CatalogResult(ServiceModel.fromJson(detailCached), fromCache: true);
+        }
         final cached = _cache
             .getCachedServices()
             .map(ServiceModel.fromJson)

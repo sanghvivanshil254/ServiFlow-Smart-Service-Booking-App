@@ -15,13 +15,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Welcome Back';
 
   @override
-  String get loginSubtitle => 'Sign in to book trusted home services';
+  String get loginSubtitle => 'Sign in to your job book';
 
   @override
   String get registerTitle => 'Create Account';
 
   @override
-  String get registerSubtitle => 'Join ServiFlow in seconds';
+  String get registerSubtitle => 'Open your job book in seconds';
 
   @override
   String get emailLabel => 'Email';
@@ -60,19 +60,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navBookings => 'Bookings';
+  String get navBookings => 'My jobs';
 
   @override
-  String get navProfile => 'Profile';
+  String get navProfile => 'Me';
 
   @override
-  String get navDashboard => 'Dashboard';
+  String get navDashboard => 'Board';
 
   @override
-  String get navServices => 'Services';
+  String get navServices => 'Rate card';
 
   @override
-  String get searchHint => 'Search services (e.g. AC, plumbing)...';
+  String get navAdminJobs => 'Jobs';
+
+  @override
+  String get searchHint => 'leaking tap, fan noise...';
 
   @override
   String get recentSearches => 'Recent Searches';
@@ -84,7 +87,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allCategory => 'All';
 
   @override
-  String get bookNow => 'Book Now';
+  String get bookNow => 'Book now';
 
   @override
   String get confirmBooking => 'Confirm Booking';
@@ -105,14 +108,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesLabel => 'Notes for Technician (optional)';
 
   @override
-  String get bookingConfirmedTitle => 'Booking Confirmed!';
+  String get bookingConfirmedTitle => 'Your job card';
 
   @override
-  String get bookingConfirmedSubtitle =>
-      'Your request is pending admin approval.';
+  String get bookingConfirmedSubtitle => 'Dispatcher is reviewing';
 
   @override
-  String get viewBookings => 'View My Bookings';
+  String get viewBookings => 'Track this job';
 
   @override
   String get tabUpcoming => 'Upcoming';
@@ -162,34 +164,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryButton => 'Retry';
 
   @override
-  String get emptyServices => 'No services found';
+  String get emptyServices =>
+      'Toolbox is empty. Nothing broken yet, touch wood.';
 
   @override
-  String get emptyBookings => 'No bookings in this tab';
+  String get emptyBookings => 'Toolbox is empty. No jobs in this tab yet.';
 
   @override
-  String get appearanceTitle => 'Appearance';
+  String get appearanceTitle => 'Shift Theme';
 
   @override
-  String get themeSystem => 'System';
+  String get themeSystem => 'Auto';
 
   @override
-  String get themeLight => 'Light';
+  String get themeLight => 'Day shift';
 
   @override
-  String get themeDark => 'Dark';
+  String get themeDark => 'Night shift';
 
   @override
   String get languageTitle => 'Language';
 
   @override
-  String get adminDashboardTitle => 'Admin Dashboard';
+  String get adminDashboardTitle => 'Dispatch Board';
 
   @override
-  String get manageServicesTitle => 'Services Manager';
+  String get manageServicesTitle => 'Rate card';
 
   @override
-  String get manageBookingsTitle => 'Bookings Manager';
+  String get manageBookingsTitle => 'Jobs';
 
   @override
   String get approveAction => 'Approve';
@@ -201,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeAction => 'Complete';
 
   @override
-  String get addService => 'Add Service';
+  String get addService => 'New service';
 
   @override
   String get editService => 'Edit Service';
@@ -210,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteService => 'Deactivate Service';
 
   @override
-  String get inactiveBadge => 'Inactive';
+  String get inactiveBadge => 'OFF SHELF';
 
   @override
   String get slotTakenError => 'That slot was just taken, pick another.';
@@ -218,4 +221,269 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cannotReachServer =>
       'Cannot reach server. Check your connection and try again.';
+
+  @override
+  String valFieldRequired(String label) {
+    return '$label is required';
+  }
+
+  @override
+  String get valEmailRequired => 'Email is required';
+
+  @override
+  String get valEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get valPasswordRequired => 'Password is required';
+
+  @override
+  String get valPasswordRule => 'Use at least 8 characters including a number';
+
+  @override
+  String get valPhoneInvalid => 'Phone number must be exactly 10 digits';
+
+  @override
+  String valPositiveNumber(String label) {
+    return '$label must be greater than 0';
+  }
+
+  @override
+  String valPositiveInt(String label) {
+    return '$label must be a positive whole number';
+  }
+
+  @override
+  String get valAddressMin =>
+      'Enter a complete service address (min 5 characters)';
+
+  @override
+  String get valDescriptionMin => 'Description must be at least 5 characters';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String deactivateConfirmBody(String title) {
+    return 'Deactivate \"$title\"? Past bookings remain intact.';
+  }
+
+  @override
+  String notePrefix(String notes) {
+    return 'Note: $notes';
+  }
+
+  @override
+  String noServicesMatch(String query) {
+    return 'No services match \"$query\"';
+  }
+
+  @override
+  String get toolboxEmptyTitle =>
+      'Toolbox is empty. Nothing broken yet, touch wood.';
+
+  @override
+  String get jobCardHeader => 'JOB CARD';
+
+  @override
+  String get whenLabel => 'WHEN';
+
+  @override
+  String get whereLabel => 'WHERE';
+
+  @override
+  String get showToPro => 'SHOW THIS TO YOUR PRO';
+
+  @override
+  String get dispatcherReviewing => 'Dispatcher is reviewing';
+
+  @override
+  String get trackThisJob => 'Track this job';
+
+  @override
+  String get backHome => 'Back home';
+
+  @override
+  String get pipelineTitle => 'Track the job';
+
+  @override
+  String get stageRequested => 'Requested';
+
+  @override
+  String get stageDispatcherApproved => 'Dispatcher approved';
+
+  @override
+  String get stageScheduled => 'Pro scheduled';
+
+  @override
+  String get stageFixed => 'Fixed';
+
+  @override
+  String get stageRateYourPro => 'RATE YOUR PRO';
+
+  @override
+  String get cancelOnlyPendingHint => 'Cancel is only possible while pending';
+
+  @override
+  String greetingNamaste(String name) {
+    return 'Namaste, $name';
+  }
+
+  @override
+  String get homeHeadlineLead => 'What\'s broken';
+
+  @override
+  String get homeHeadlineAccent => 'at home today?';
+
+  @override
+  String get orTapRoom => 'OR TAP THE ROOM';
+
+  @override
+  String get quickJobs => 'QUICK JOBS';
+
+  @override
+  String get browseByTrade => 'Browse by trade';
+
+  @override
+  String get pickWhatsWrong => 'Pick what\'s going wrong';
+
+  @override
+  String fixesCount(int count) {
+    return '$count FIXES';
+  }
+
+  @override
+  String get roomKitchen => 'Kitchen';
+
+  @override
+  String get roomBathroom => 'Bathroom';
+
+  @override
+  String get roomLiving => 'Living room';
+
+  @override
+  String get roomBedroom => 'Bedroom';
+
+  @override
+  String get allRoomsBack => 'All rooms';
+
+  @override
+  String get whenProCome => 'When can the pro come by?';
+
+  @override
+  String get whereProCome => 'Where should the pro come?';
+
+  @override
+  String get periodMorning => 'MORNING';
+
+  @override
+  String get periodAfternoon => 'AFTERNOON';
+
+  @override
+  String get periodEvening => 'EVENING';
+
+  @override
+  String lockSlotCta(String date, String time) {
+    return 'Lock $date · $time →';
+  }
+
+  @override
+  String get selectSlotFirst => 'Pick a time slot first';
+
+  @override
+  String get dispatchBoardHeader => 'DISPATCH BOARD';
+
+  @override
+  String get swipeHint => 'SWIPE → APPROVE · ← REJECT';
+
+  @override
+  String get swipeCompleteHint => 'SWIPE → COMPLETE · ← REJECT';
+
+  @override
+  String get rateCardSubtitle => 'What\'s on your shelf';
+
+  @override
+  String get onShelf => 'ON SHELF';
+
+  @override
+  String get offShelf => 'OFF SHELF';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldPriceInr => 'Price (INR)';
+
+  @override
+  String get fieldDurationMins => 'Duration (mins)';
+
+  @override
+  String get fieldImageUrl => 'Image URL';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get specTrade => 'TRADE';
+
+  @override
+  String get specDuration => 'DURATION';
+
+  @override
+  String get specRate => 'RATE';
+
+  @override
+  String get aboutThisJob => 'JOB DETAILS';
+
+  @override
+  String get bookingSummaryLabel => 'JOB SUMMARY';
+
+  @override
+  String get selectSlotButtonHint => 'Pick a time slot to lock';
+
+  @override
+  String get workerIdHeader => 'JOB BOOK ID';
+
+  @override
+  String get profileEditHeader => 'CONTACT DETAILS';
+
+  @override
+  String get roleCustomer => 'CUSTOMER';
+
+  @override
+  String get roleAdmin => 'ADMIN';
+
+  @override
+  String get counterDone => 'Done';
+
+  @override
+  String get tapCounterHint => 'TAP A COUNTER TO FILTER JOBS';
+
+  @override
+  String serviceNumberFallback(String id) {
+    return 'Service #$id';
+  }
+
+  @override
+  String get customerFallback => 'Customer';
+
+  @override
+  String barcodeSemanticLabel(String code) {
+    return 'Barcode $code';
+  }
+
+  @override
+  String get toolboxSemanticsLabel => 'Toolbox illustration';
+
+  @override
+  String notificationBookingStatusTitle(String status) {
+    return 'Booking $status';
+  }
+
+  @override
+  String notificationBookingStatusBody(String service, String status) {
+    return 'Your booking for $service is now $status.';
+  }
 }

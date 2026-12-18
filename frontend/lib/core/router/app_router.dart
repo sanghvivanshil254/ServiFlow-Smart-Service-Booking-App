@@ -9,6 +9,7 @@ import 'package:serviflow/features/auth/presentation/auth_provider.dart';
 import 'package:serviflow/features/auth/presentation/login_screen.dart';
 import 'package:serviflow/features/auth/presentation/register_screen.dart';
 import 'package:serviflow/features/auth/presentation/splash_screen.dart';
+import 'package:serviflow/features/booking/data/booking_models.dart';
 import 'package:serviflow/features/booking/presentation/book_service_screen.dart';
 import 'package:serviflow/features/booking/presentation/booking_confirmation_screen.dart';
 import 'package:serviflow/features/booking/presentation/booking_history_screen.dart';
@@ -91,7 +92,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/booking-confirmed',
-        builder: (_, __) => const BookingConfirmationScreen(),
+        redirect: (_, state) =>
+            state.extra is BookingModel ? null : '/bookings',
+        builder: (_, state) => BookingConfirmationScreen(
+          booking: state.extra as BookingModel?,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) => _AdminShell(navigationShell: navigationShell),
@@ -163,7 +168,7 @@ class _AdminShell extends StatelessWidget {
           NavigationDestination(
               icon: const Icon(Icons.build_outlined), label: l10n.navServices),
           NavigationDestination(
-              icon: const Icon(Icons.list_alt_outlined), label: l10n.navBookings),
+              icon: const Icon(Icons.list_alt_outlined), label: l10n.navAdminJobs),
           NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
         ],
       ),

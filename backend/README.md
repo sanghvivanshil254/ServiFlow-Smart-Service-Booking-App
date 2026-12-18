@@ -19,10 +19,19 @@ Copy-Item .env.example .env
 Update `JWT_SECRET` in `.env` before sharing or deploying.
 
 ### Seed Sample Data
-Creates 1 admin, 1 demo customer, and 12 services across 6 categories (idempotent):
+> **Warning (Development Only):** `python seed.py --reset` and `python seed.py --demo` **permanently delete all bookings and all non-demo customer accounts** in the configured database. Only run those flags in local development or demo environments — never against a production database.
+
+Creates 1 admin, 2 demo customers, and 12 services across 6 categories:
 
 ```powershell
+# Idempotent seed (safe on an already-seeded DB)
 python seed.py
+
+# Clean reset: clears bookings + non-official customer accounts and reseeds users/services
+python seed.py --reset
+
+# Clean reset + 5 demo bookings for user@serviflow.com across all 5 statuses
+python seed.py --demo
 ```
 
 ### Start Development Server
@@ -40,7 +49,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@serviflow.com` | `Admin@123` |
-| Customer | `user@serviflow.com` | `User@123` |
+| Customer 1 | `user@serviflow.com` | `User@123` |
+| Customer 2 | `user2@serviflow.com` | `User2@123` |
 
 ## Database Schema & Indexes
 - **`users`**: `_id`, `name`, `email` (unique), `phone`, `password_hash` (bcrypt), `role` (`customer` | `admin`), `created_at`

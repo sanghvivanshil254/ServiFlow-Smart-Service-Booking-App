@@ -5,6 +5,20 @@ import 'package:serviflow/features/services/data/services_repository.dart';
 
 final searchQueryProvider = StateProvider<String>((ref) => '');
 final selectedCategoryProvider = StateProvider<String>((ref) => 'All');
+final selectedRoomProvider = StateProvider<String?>((ref) => null);
+
+const Map<String, Set<String>> roomCategoryMap = {
+  'kitchen': {'Home Cleaning', 'Plumbing', 'AC & Appliance Repair'},
+  'bathroom': {'Plumbing', 'Home Cleaning'},
+  'living': {'AC & Appliance Repair', 'Electrical', 'Carpentry'},
+  'bedroom': {'Electrical', 'Salon at Home', 'Carpentry'},
+};
+
+List<ServiceModel> filterServicesForRoom(List<ServiceModel> services, String roomKey) {
+  final allowed = roomCategoryMap[roomKey];
+  if (allowed == null) return const [];
+  return services.where((s) => allowed.contains(s.category)).toList();
+}
 
 final categoriesProvider = FutureProvider<CatalogResult<List<String>>>((ref) {
   return ref.watch(servicesRepositoryProvider).fetchCategories();
