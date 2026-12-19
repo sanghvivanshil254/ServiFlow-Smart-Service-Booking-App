@@ -636,4 +636,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourAdminProfileBody =>
       'Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me.';
+
+  @override
+  String get quickDemoLoginLabel => 'QUICK DEMO LOGIN';
+
+  @override
+  String get demoUserLabel => 'Demo User';
+
+  @override
+  String get demoAdminLabel => 'Demo Admin';
 }

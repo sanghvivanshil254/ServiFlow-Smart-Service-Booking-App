@@ -119,8 +119,8 @@ class JobCardColors extends ThemeExtension<JobCardColors> {
     onPaperObjectMuted: AppColors.mutedLight,
     paperObjectBorder: AppColors.ink,
     paperObjectHairline: AppColors.hairlineLight,
-    dispatchHeaderBg: AppColors.ink,
-    dispatchHeaderInk: AppColors.paper,
+    dispatchHeaderBg: AppColors.cardLight,
+    dispatchHeaderInk: AppColors.ink,
   );
 
   static const JobCardColors dark = JobCardColors(

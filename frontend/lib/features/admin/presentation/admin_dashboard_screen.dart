@@ -97,7 +97,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final jc = context.jobColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookingsAsync = ref.watch(adminAllBookingsProvider);
 
     ref.listen<int>(adminTourTriggerProvider, (prev, next) {
@@ -159,7 +158,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                 children: [
-                  // Dark split-flap dispatch board header
+                  // Split-flap dispatch board matching active Job Card theme
                   Container(
                     key: _boardTourKey,
                     padding: const EdgeInsets.all(16),
@@ -167,7 +166,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       color: jc.dispatchHeaderBg,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isDark ? jc.cardBorder : jc.dispatchHeaderBg,
+                        color: jc.cardBorder,
                         width: 1.5,
                       ),
                     ),
@@ -181,7 +180,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               style: AppTheme.mono(
                                 context,
                                 fontSize: 11.5,
-                                color: jc.dispatchHeaderInk.withValues(alpha: 0.72),
+                                color: jc.muted,
                                 letterSpacing: 1.2,
                               ),
                             ),
@@ -203,7 +202,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               child: FlipCounter(
                                 count: counts['pending'] ?? 0,
                                 label: l10n.statusPending,
-                                valueColor: AppColors.nightPending,
+                                valueColor: jc.statusColor('pending'),
                                 onTap: () => _openFilteredBookings(context, 'pending'),
                               ),
                             ),
@@ -212,7 +211,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               child: FlipCounter(
                                 count: counts['approved'] ?? 0,
                                 label: l10n.statusApproved,
-                                valueColor: AppColors.nightApproved,
+                                valueColor: jc.statusColor('approved'),
                                 onTap: () => _openFilteredBookings(context, 'approved'),
                               ),
                             ),
@@ -221,7 +220,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               child: FlipCounter(
                                 count: counts['completed'] ?? 0,
                                 label: l10n.counterDone,
-                                valueColor: AppColors.nightCompleted,
+                                valueColor: jc.statusColor('completed'),
                                 onTap: () => _openFilteredBookings(context, 'completed'),
                               ),
                             ),
@@ -234,7 +233,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               child: FlipCounter(
                                 count: counts['rejected'] ?? 0,
                                 label: l10n.statusRejected,
-                                valueColor: AppColors.nightRejected,
+                                valueColor: jc.statusColor('rejected'),
                                 compact: true,
                                 onTap: () => _openFilteredBookings(context, 'rejected'),
                               ),
@@ -244,7 +243,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               child: FlipCounter(
                                 count: counts['cancelled'] ?? 0,
                                 label: l10n.statusCancelled,
-                                valueColor: jc.dispatchHeaderInk.withValues(alpha: 0.8),
+                                valueColor: jc.muted,
                                 compact: true,
                                 onTap: () => _openFilteredBookings(context, 'cancelled'),
                               ),
@@ -257,7 +256,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           style: AppTheme.mono(
                             context,
                             fontSize: 10,
-                            color: jc.dispatchHeaderInk.withValues(alpha: 0.6),
+                            color: jc.muted,
                             letterSpacing: 0.9,
                           ),
                         ),

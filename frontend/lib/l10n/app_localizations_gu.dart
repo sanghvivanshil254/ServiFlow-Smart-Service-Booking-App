@@ -635,4 +635,13 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get tourAdminProfileBody =>
       'ડે શિફ્ટ / નાઇટ શિફ્ટ, ગુજરાતી / અંગ્રેજી બદલો અથવા ગમે ત્યારે અહીંથી એપ ટૂર ફરી જુઓ.';
+
+  @override
+  String get quickDemoLoginLabel => 'ઝડપી ડેમો લૉગ ઇન';
+
+  @override
+  String get demoUserLabel => 'ડેમો યુઝર';
+
+  @override
+  String get demoAdminLabel => 'ડેમો એડમિન';
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
+import 'package:serviflow/features/profile/presentation/settings_provider.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 /// Shared upper-third job-book entry wrapper and red stamped error strip for Login and Register.
-class AuthJobBookScaffold extends StatelessWidget {
+class AuthJobBookScaffold extends ConsumerWidget {
   final String title;
   final String subtitle;
   final String? errorMessage;
@@ -24,9 +26,10 @@ class AuthJobBookScaffold extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final jc = context.jobColors;
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final topPad = appBar == null ? 32.0 : 8.0;
 
     return Scaffold(
@@ -61,6 +64,17 @@ class AuthJobBookScaffold extends StatelessWidget {
                               letterSpacing: 1.2,
                             ),
                           ),
+                        ),
+                        IconButton(
+                          tooltip: isDark ? l10n.themeLight : l10n.themeDark,
+                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                          icon: Icon(
+                            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                            color: jc.ink,
+                          ),
+                          onPressed: () => ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark),
                         ),
                       ],
                     ),

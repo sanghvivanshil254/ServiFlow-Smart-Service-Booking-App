@@ -1231,6 +1231,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me.'**
   String get tourAdminProfileBody;
+
+  /// No description provided for @quickDemoLoginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK DEMO LOGIN'**
+  String get quickDemoLoginLabel;
+
+  /// No description provided for @demoUserLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo User'**
+  String get demoUserLabel;
+
+  /// No description provided for @demoAdminLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Admin'**
+  String get demoAdminLabel;
 }
 
 class _AppLocalizationsDelegate

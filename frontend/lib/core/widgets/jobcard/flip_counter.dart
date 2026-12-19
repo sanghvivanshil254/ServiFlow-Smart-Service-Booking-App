@@ -24,10 +24,10 @@ class FlipCounter extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final formatted = count.clamp(0, 9999).toString().padLeft(2, '0');
     final digitColor = valueColor ?? jc.dispatchHeaderInk;
-    final tileBg = isDark ? jc.card : jc.card.withValues(alpha: 0.14);
-    final tileBorder = isDark
-        ? jc.cardBorder
-        : jc.dispatchHeaderInk.withValues(alpha: 0.24);
+    final tileBg = isDark ? jc.card : jc.paper;
+    final splitLineColor = isDark
+        ? jc.dispatchHeaderBg.withValues(alpha: 0.8)
+        : jc.hairline;
 
     return Semantics(
       button: onTap != null,
@@ -47,11 +47,19 @@ class FlipCounter extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: tileBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: tileBorder, width: 1.2),
+                  border: Border.all(color: jc.cardBorder, width: 1.2),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
+                    Positioned.fill(
+                      child: Center(
+                        child: Container(
+                          height: 1.2,
+                          color: splitLineColor,
+                        ),
+                      ),
+                    ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: AnimatedSwitcher(
@@ -67,14 +75,6 @@ class FlipCounter extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                             color: digitColor,
                           ),
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Center(
-                        child: Container(
-                          height: 1.2,
-                          color: jc.dispatchHeaderBg.withValues(alpha: 0.8),
                         ),
                       ),
                     ),

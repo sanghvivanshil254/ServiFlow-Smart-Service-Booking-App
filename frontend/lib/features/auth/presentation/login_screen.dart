@@ -15,9 +15,16 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  // shortcut: hardcoded seeded demo accounts, gate or remove before production release.
+  static const _demoCredentials = <String, (String email, String password)>{
+    'user': ('user@serviflow.com', 'User@123'),
+    'admin': ('admin@serviflow.com', 'Admin@123'),
+  };
+
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  String? _selectedDemoRole;
   bool _submitting = false;
   bool _obscure = true;
   String? _errorMsg;
@@ -27,6 +34,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
+  }
+
+  void _quickLogin(String role) {
+    final creds = _demoCredentials[role];
+    if (creds == null || _submitting) return;
+    setState(() => _selectedDemoRole = role);
+    _emailCtrl.text = creds.$1;
+    _passwordCtrl.text = creds.$2;
+    _submit();
   }
 
   Future<void> _submit() async {
@@ -41,7 +57,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             password: _passwordCtrl.text,
           );
     } catch (e) {
-      if (mounted) setState(() => _errorMsg = e.toString());
+      if (mounted) {
+        setState(() {
+          _errorMsg = e.toString();
+          _selectedDemoRole = null;
+        });
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -97,6 +118,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: jc.onOrange),
                     )
                   : Text(l10n.loginButton),
+            ),
+            const SizedBox(height: 18),
+            Divider(height: 1, color: jc.hairline),
+            const SizedBox(height: 14),
+            Text(
+              l10n.quickDemoLoginLabel,
+              textAlign: TextAlign.center,
+              style: AppTheme.mono(
+                context,
+                fontSize: 10.5,
+                color: jc.muted,
+                letterSpacing: 1.0,
+              ),
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<String>(
+              emptySelectionAllowed: true,
+              showSelectedIcon: false,
+              selected: {if (_selectedDemoRole != null) _selectedDemoRole!},
+              segments: [
+                ButtonSegment(
+                  value: 'user',
+                  icon: const Icon(Icons.person_outline_rounded, size: 18),
+                  label: Text(l10n.demoUserLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                ButtonSegment(
+                  value: 'admin',
+                  icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
+                  label: Text(l10n.demoAdminLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+              onSelectionChanged: _submitting
+                  ? null
+                  : (selection) {
+                      if (selection.isNotEmpty) {
+                        _quickLogin(selection.first);
+                      }
+                    },
             ),
           ],
         ),

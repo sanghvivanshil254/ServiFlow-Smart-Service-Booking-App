@@ -277,5 +277,8 @@
   "tourAdminJobsTitle": "Swipe to dispatch jobs",
   "tourAdminJobsBody": "Swipe right to approve or complete a booking, swipe left to reject, or tap the action buttons. Invalid status transitions are blocked.",
   "tourAdminProfileTitle": "Theme, language & replay tour",
-  "tourAdminProfileBody": "Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me."
+  "tourAdminProfileBody": "Switch between Day shift and Night shift, change English or Gujarati anytime, or replay this walkthrough from Me.",
+  "quickDemoLoginLabel": "QUICK DEMO LOGIN",
+  "demoUserLabel": "Demo User",
+  "demoAdminLabel": "Demo Admin"
 }
