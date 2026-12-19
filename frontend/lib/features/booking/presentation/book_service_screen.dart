@@ -130,34 +130,28 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
     });
     try {
       final repo = ref.read(bookingRepositoryProvider);
-      if (serviceIds.length > 1) {
-        final createdList = await repo.createBatchBookings(
-          serviceIds: serviceIds,
-          bookingDate: dateStr,
-          timeSlot: _selectedSlot!,
-          address: _addressCtrl.text,
-          notes: _notesCtrl.text,
-        );
-        for (final s in services) {
-          ref.read(jobBagProvider.notifier).remove(s.id);
-        }
-        ref.invalidate(myBookingsProvider);
-        if (mounted) {
-          context.go('/booking-confirmed', extra: createdList);
-        }
-      } else {
-        final created = await repo.createBooking(
-          serviceId: serviceIds.first,
-          bookingDate: dateStr,
-          timeSlot: _selectedSlot!,
-          address: _addressCtrl.text,
-          notes: _notesCtrl.text,
-        );
-        ref.read(jobBagProvider.notifier).remove(serviceIds.first);
-        ref.invalidate(myBookingsProvider);
-        if (mounted) {
-          context.go('/booking-confirmed', extra: created);
-        }
+      final Object extra = serviceIds.length > 1
+          ? await repo.createBatchBookings(
+              serviceIds: serviceIds,
+              bookingDate: dateStr,
+              timeSlot: _selectedSlot!,
+              address: _addressCtrl.text,
+              notes: _notesCtrl.text,
+            )
+          : await repo.createBooking(
+              serviceId: serviceIds.first,
+              bookingDate: dateStr,
+              timeSlot: _selectedSlot!,
+              address: _addressCtrl.text,
+              notes: _notesCtrl.text,
+            );
+      final bag = ref.read(jobBagProvider.notifier);
+      for (final id in serviceIds) {
+        bag.remove(id);
+      }
+      ref.invalidate(myBookingsProvider);
+      if (mounted) {
+        context.go('/booking-confirmed', extra: extra);
       }
     } catch (e) {
       final err = unwrapDioError(e);
@@ -203,7 +197,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen>
     if (services.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.confirmBooking)),
-        body: const WorkLampBackground(child: SkeletonListView(count: 3)),
+        body: const WorkLampBackground(child: PaperSkeleton(count: 3, height: 104)),
       );
     }
 

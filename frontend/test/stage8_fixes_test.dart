@@ -733,4 +733,47 @@ void main() {
     expect(gu.title, 'કામની સ્થિતિ: મંજૂર');
     expect(gu.body, 'તમારી Split AC Servicing બુકિંગ હવે મંજૂર છે.');
   });
+
+  test('LocalCacheService recovers from corrupted JSON and AuthNotifier keeps token when offline',
+      () async {
+    final box = Hive.box<String>(LocalCacheService.boxName);
+    await box.put('cached_services', '{bad json');
+    await box.put('cached_categories', 'not-a-list');
+    await box.put('seen_booking_statuses', '[]');
+    final cache = LocalCacheService();
+    expect(cache.getCachedServices(), isEmpty);
+    expect(cache.getCachedCategories(), isEmpty);
+    expect(cache.getSeenStatuses(), isEmpty);
+
+    final storage = _InMemorySecureStorage();
+    await storage.saveToken('keep-me-offline');
+    await cache.saveBookings([{'id': 'b1'}]);
+
+    final offlineAuthRepo = _OfflineAuthRepo();
+    final container = ProviderContainer(
+      overrides: [
+        localCacheProvider.overrideWithValue(cache),
+        secureStorageProvider.overrideWithValue(storage),
+        authRepositoryProvider.overrideWithValue(offlineAuthRepo),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final user = await container.read(authProvider.future);
+    expect(user, isNull);
+    expect(await storage.readToken(), 'keep-me-offline');
+    expect(cache.getCachedBookings(), hasLength(1));
+  });
+}
+
+class _OfflineAuthRepo extends AuthRepository {
+  _OfflineAuthRepo() : super(Dio());
+
+  @override
+  Future<AuthUser> me() async {
+    throw DioException(
+      requestOptions: RequestOptions(path: '/api/auth/me'),
+      type: DioExceptionType.connectionError,
+    );
+  }
 }

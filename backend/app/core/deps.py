@@ -14,6 +14,12 @@ def get_db() -> AsyncIOMotorDatabase:
     return get_database()
 
 
+def parse_object_id(raw_id: str, label: str = "ID") -> ObjectId:
+    if not ObjectId.is_valid(raw_id):
+        raise AppError(400, f"Invalid {label}", "INVALID_ID")
+    return ObjectId(raw_id)
+
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: AsyncIOMotorDatabase = Depends(get_db),

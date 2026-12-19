@@ -24,48 +24,52 @@ class LocalCacheService {
 
   Box<String>? get _box => Hive.isBoxOpen(boxName) ? Hive.box<String>(boxName) : null;
 
+  dynamic _readJson(String key) {
+    final raw = _box?.get(key);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<Map<String, dynamic>> _readMapList(String key) {
+    final decoded = _readJson(key);
+    return decoded is List ? decoded.whereType<Map<String, dynamic>>().toList() : [];
+  }
+
+  List<String> _readStringList(String key) {
+    final decoded = _readJson(key);
+    return decoded is List ? decoded.whereType<String>().toList() : [];
+  }
+
   Future<void> saveServices(List<Map<String, dynamic>> services) async {
     await _box?.put(_servicesKey, jsonEncode(services));
   }
 
-  List<Map<String, dynamic>> getCachedServices() {
-    final raw = _box?.get(_servicesKey);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded.cast<Map<String, dynamic>>();
-  }
+  List<Map<String, dynamic>> getCachedServices() => _readMapList(_servicesKey);
 
   Future<void> saveServiceDetail(String id, Map<String, dynamic> service) async {
     await _box?.put('cached_service_detail_$id', jsonEncode(service));
   }
 
   Map<String, dynamic>? getCachedServiceDetail(String id) {
-    final raw = _box?.get('cached_service_detail_$id');
-    if (raw == null || raw.isEmpty) return null;
-    return jsonDecode(raw) as Map<String, dynamic>;
+    final decoded = _readJson('cached_service_detail_$id');
+    return decoded is Map<String, dynamic> ? decoded : null;
   }
 
   Future<void> saveCategories(List<String> categories) async {
     await _box?.put(_categoriesKey, jsonEncode(categories));
   }
 
-  List<String> getCachedCategories() {
-    final raw = _box?.get(_categoriesKey);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded.cast<String>();
-  }
+  List<String> getCachedCategories() => _readStringList(_categoriesKey);
 
   Future<void> saveBookings(List<Map<String, dynamic>> bookings) async {
     await _box?.put(_bookingsKey, jsonEncode(bookings));
   }
 
-  List<Map<String, dynamic>> getCachedBookings() {
-    final raw = _box?.get(_bookingsKey);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded.cast<Map<String, dynamic>>();
-  }
+  List<Map<String, dynamic>> getCachedBookings() => _readMapList(_bookingsKey);
 
   Future<void> saveThemeMode(ThemeMode mode) async {
     await _box?.put(_themeModeKey, mode.name);
@@ -96,21 +100,17 @@ class LocalCacheService {
     await _box?.put(_recentSearchesKey, jsonEncode(list));
   }
 
-  List<String> getRecentSearches() {
-    final raw = _box?.get(_recentSearchesKey);
-    if (raw == null || raw.isEmpty) return [];
-    return (jsonDecode(raw) as List<dynamic>).cast<String>();
-  }
+  List<String> getRecentSearches() => _readStringList(_recentSearchesKey);
 
   Future<void> saveSeenStatuses(Map<String, String> statuses) async {
     await _box?.put(_seenStatusesKey, jsonEncode(statuses));
   }
 
   Map<String, String> getSeenStatuses() {
-    final raw = _box?.get(_seenStatusesKey);
-    if (raw == null || raw.isEmpty) return {};
-    final map = jsonDecode(raw) as Map<String, dynamic>;
-    return map.map((k, v) => MapEntry(k, v.toString()));
+    final decoded = _readJson(_seenStatusesKey);
+    return decoded is Map<String, dynamic>
+        ? decoded.map((k, v) => MapEntry(k, v.toString()))
+        : {};
   }
 
   Future<void> clearUserSessionCaches() async {

@@ -1,8 +1,17 @@
 import re
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, EmailStr, Field
+
+
+def _strip_name(value: str) -> str:
+    if not isinstance(value, str):
+        return value
+    cleaned = value.strip()
+    if len(cleaned) < 2:
+        raise ValueError("Name must be at least 2 characters")
+    return cleaned
 
 
 def _validate_phone(value: str) -> str:
@@ -18,6 +27,18 @@ def _validate_password(value: str) -> str:
     return value
 
 
+def _validate_optional_password(value: str | None) -> str | None:
+    if not value:
+        return None
+    return _validate_password(value)
+
+
+NameStr = Annotated[str, BeforeValidator(_strip_name), Field(min_length=2, max_length=80)]
+PhoneStr = Annotated[str, AfterValidator(_validate_phone)]
+PasswordStr = Annotated[str, AfterValidator(_validate_password)]
+OptionalPasswordStr = Annotated[str | None, AfterValidator(_validate_optional_password)]
+
+
 class UserOut(BaseModel):
     id: str
     name: str
@@ -28,28 +49,10 @@ class UserOut(BaseModel):
 
 
 class RegisterRequest(BaseModel):
-    name: str = Field(..., min_length=2, max_length=80)
+    name: NameStr
     email: EmailStr
-    phone: str
-    password: str
-
-    @field_validator("name")
-    @classmethod
-    def strip_name(cls, v: str) -> str:
-        v = v.strip()
-        if len(v) < 2:
-            raise ValueError("Name must be at least 2 characters")
-        return v
-
-    @field_validator("phone")
-    @classmethod
-    def check_phone(cls, v: str) -> str:
-        return _validate_phone(v)
-
-    @field_validator("password")
-    @classmethod
-    def check_password(cls, v: str) -> str:
-        return _validate_password(v)
+    phone: PhoneStr
+    password: PasswordStr
 
 
 class LoginRequest(BaseModel):
@@ -58,29 +61,9 @@ class LoginRequest(BaseModel):
 
 
 class ProfileUpdateRequest(BaseModel):
-    name: str = Field(..., min_length=2, max_length=80)
-    phone: str
-    password: str | None = None
-
-    @field_validator("name")
-    @classmethod
-    def strip_name(cls, v: str) -> str:
-        v = v.strip()
-        if len(v) < 2:
-            raise ValueError("Name must be at least 2 characters")
-        return v
-
-    @field_validator("phone")
-    @classmethod
-    def check_phone(cls, v: str) -> str:
-        return _validate_phone(v)
-
-    @field_validator("password")
-    @classmethod
-    def check_password(cls, v: str | None) -> str | None:
-        if v is None or v == "":
-            return None
-        return _validate_password(v)
+    name: NameStr
+    phone: PhoneStr
+    password: OptionalPasswordStr = None
 
 
 class AuthResponse(BaseModel):

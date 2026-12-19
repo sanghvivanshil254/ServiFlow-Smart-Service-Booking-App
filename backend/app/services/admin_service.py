@@ -1,16 +1,17 @@
 from datetime import datetime, timezone
+from typing import get_args
 
-from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
+from app.core.deps import parse_object_id
 from app.core.errors import AppError
-from app.schemas.bookings import BookingOut
+from app.schemas.bookings import BookingOut, BookingStatus
 from app.schemas.services import ServiceCreateRequest, ServiceOut, ServiceUpdateRequest
 from app.services.booking_service import hydrate_bookings
 from app.services.serializers import serialize_service
 
-VALID_BOOKING_STATUSES = {"pending", "approved", "rejected", "cancelled", "completed"}
+VALID_BOOKING_STATUSES = set(get_args(BookingStatus))
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "pending": {"approved", "rejected"},
@@ -28,12 +29,7 @@ async def list_all_services(db: AsyncIOMotorDatabase) -> list[ServiceOut]:
 
 async def create_service(db: AsyncIOMotorDatabase, payload: ServiceCreateRequest) -> ServiceOut:
     doc = {
-        "title": payload.title.strip(),
-        "category": payload.category.strip(),
-        "description": payload.description.strip(),
-        "price": float(payload.price),
-        "duration_mins": int(payload.duration_mins),
-        "image_url": payload.image_url.strip(),
+        **payload.model_dump(),
         "is_active": True,
         "created_at": datetime.now(timezone.utc),
     }
@@ -47,19 +43,13 @@ async def update_service(
     service_id: str,
     payload: ServiceUpdateRequest,
 ) -> ServiceOut:
-    if not ObjectId.is_valid(service_id):
-        raise AppError(400, "Invalid service ID", "INVALID_ID")
-
+    service_oid = parse_object_id(service_id, "service ID")
     updates = payload.model_dump(exclude_none=True)
     if not updates:
         raise AppError(400, "No fields provided to update", "EMPTY_UPDATE")
 
-    for str_field in ("title", "category", "description", "image_url"):
-        if str_field in updates and isinstance(updates[str_field], str):
-            updates[str_field] = updates[str_field].strip()
-
     updated = await db.services.find_one_and_update(
-        {"_id": ObjectId(service_id)},
+        {"_id": service_oid},
         {"$set": updates},
         return_document=ReturnDocument.AFTER,
     )
@@ -69,11 +59,9 @@ async def update_service(
 
 
 async def soft_delete_service(db: AsyncIOMotorDatabase, service_id: str) -> ServiceOut:
-    if not ObjectId.is_valid(service_id):
-        raise AppError(400, "Invalid service ID", "INVALID_ID")
-
+    service_oid = parse_object_id(service_id, "service ID")
     updated = await db.services.find_one_and_update(
-        {"_id": ObjectId(service_id)},
+        {"_id": service_oid},
         {"$set": {"is_active": False}},
         return_document=ReturnDocument.AFTER,
     )
@@ -102,10 +90,7 @@ async def update_booking_status(
     booking_id: str,
     new_status: str,
 ) -> BookingOut:
-    if not ObjectId.is_valid(booking_id):
-        raise AppError(400, "Invalid booking ID", "INVALID_ID")
-
-    booking_oid = ObjectId(booking_id)
+    booking_oid = parse_object_id(booking_id, "booking ID")
     booking = await db.bookings.find_one({"_id": booking_oid})
     if not booking:
         raise AppError(404, "Booking not found", "BOOKING_NOT_FOUND")

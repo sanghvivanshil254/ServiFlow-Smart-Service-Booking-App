@@ -9,12 +9,12 @@ import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
 import 'package:serviflow/core/widgets/jobcard/swipe_dispatch_card.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/admin/data/admin_repository.dart';
 import 'package:serviflow/features/admin/presentation/admin_providers.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
-import 'package:serviflow/features/booking/presentation/widgets/booking_widgets.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 class AdminBookingsScreen extends ConsumerWidget {
@@ -86,10 +86,7 @@ class AdminBookingsScreen extends ConsumerWidget {
                 ),
                 data: (bookings) {
                   if (bookings.isEmpty) {
-                    return EmptyStateView(
-                      icon: Icons.event_available_rounded,
-                      message: l10n.emptyBookings,
-                    );
+                    return ToolboxEmptyState(message: l10n.emptyBookings);
                   }
                   return RefreshIndicator(
                     onRefresh: () async {
@@ -194,7 +191,7 @@ class _AdminBookingCardState extends State<AdminBookingCard> {
               ),
               const SizedBox(width: 8),
               InkStamp(
-                label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
+                label: localizedBookingStatus(booking.status, l10n).toUpperCase(),
                 color: jc.paperObjectStatusColor(booking.status),
                 animate: _animateStamp,
                 fontSize: 10.5,

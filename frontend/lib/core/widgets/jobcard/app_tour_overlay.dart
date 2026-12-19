@@ -194,7 +194,6 @@ class _AppTourOverlayState extends State<_AppTourOverlay> {
     final step = _activeSteps[_index];
     final hole = _holeRect;
     final isLast = _index == _activeSteps.length - 1;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     const bubbleHPad = 16.0;
     const tailHeight = 11.0;
@@ -404,18 +403,14 @@ class _AppTourOverlayState extends State<_AppTourOverlay> {
                 width: bubbleWidth,
                 child: Align(
                   alignment: placeBelow ? Alignment.topCenter : Alignment.bottomCenter,
-                  child: AnimatedOpacity(
-                    opacity: _measuring ? 0 : 1,
-                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (showTail && placeBelow) tailWidget,
-                        Flexible(child: bubbleCard),
-                        if (showTail && !placeBelow) tailWidget,
-                      ],
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showTail && placeBelow) tailWidget,
+                      Flexible(child: bubbleCard),
+                      if (showTail && !placeBelow) tailWidget,
+                    ],
                   ),
                 ),
               ),

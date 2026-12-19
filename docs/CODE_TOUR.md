@@ -70,11 +70,11 @@ User passwords are never stored in plain text and are hashed with `bcrypt.hashpw
 ## 5. Role-Based Dependency Guards
 
 - **Files:**
-  - `backend/app/core/deps.py:17-40` (`get_current_user`, `require_admin`)
+  - `backend/app/core/deps.py` (`parse_object_id`, `get_current_user`, `require_admin`)
   - `backend/app/routers/admin.py` (uses `Depends(require_admin)`)
   - `backend/tests/test_api.py` (`test_rbac_blocks_customer_from_admin_routes`)
 
-Every protected endpoint injects `get_current_user` via FastAPI `Depends()`. It parses the Bearer header (`HTTPBearer(auto_error=False)` so missing headers hit our custom `AppError` handler consistently), validates the JWT `sub` is a valid `ObjectId`, and loads the live user record from MongoDB so deleted users are rejected immediately. Admin endpoints layer `Depends(require_admin)` on top, returning `403 FORBIDDEN` if `current_user["role"] != "admin"`.
+Every protected endpoint injects `get_current_user` via FastAPI `Depends()`. It parses the Bearer header (`HTTPBearer(auto_error=False)` so missing headers hit our custom `AppError` handler consistently), validates the JWT `sub` is a valid `ObjectId`, and loads the live user record from MongoDB so deleted users are rejected immediately. Admin endpoints layer `Depends(require_admin)` on top, returning `403 FORBIDDEN` if `current_user["role"] != "admin"`. Services parse path IDs via shared `parse_object_id(raw_id, label)` for uniform `400 INVALID_ID` handling.
 
 - **Q1: Why look up the user in MongoDB inside `get_current_user` instead of trusting claims alone?**  
   Checking the database catches deleted accounts or role changes immediately instead of waiting up to 24 hours for token expiry.
@@ -89,7 +89,7 @@ Every protected endpoint injects `get_current_user` via FastAPI `Depends()`. It 
   - `backend/app/core/errors.py:8-58` (`AppError`, `register_exception_handlers`)
   - `frontend/lib/core/network/app_exception.dart` (`AppException.fromDio`)
 
-All backend errors—custom `AppError`, FastAPI `RequestValidationError` (422), Starlette HTTP errors, Mongo `DuplicateKeyError` (409), and unexpected `Exception` (500)—are normalized in one place into `{ "detail": "...", "code": "..." }`. Pydantic validation failures flatten the nested location tuple into a readable field message (`"password: ..."`), while unhandled exceptions return a safe generic 500 without leaking stack traces. On Flutter, `AppException.fromDio` reads `detail` and `code` directly so every failure renders consistently in banners or snackbars.
+All backend errors—custom `AppError`, FastAPI `RequestValidationError` (422), Starlette HTTP errors, Mongo `DuplicateKeyError` (409), and unexpected `Exception` (500)—are normalized in one place into `{ "detail": "...", "code": "..." }`. Pydantic validation failures flatten the nested location tuple into a readable field message (`"password: ..."`), while unhandled exceptions are logged via `logger.exception` and return a safe generic 500 without leaking stack traces. On Flutter, `AppException.fromDio` reads `detail` and `code` directly so every failure renders consistently in banners or snackbars.
 
 - **Q1: Why include a machine-readable `code` alongside `detail`?**  
   UI text can be localized or tweaked without breaking programmatic checks (`SLOT_ALREADY_BOOKED`, `TOKEN_EXPIRED`, `UNAUTHORIZED`) in tests and client handlers.
@@ -164,7 +164,7 @@ All navigation guards are centralized in a pure function `computeAuthRedirect({i
   - `frontend/lib/features/auth/presentation/auth_provider.dart:12-28` (`AuthNotifier.build`)
   - `frontend/lib/features/auth/presentation/splash_screen.dart`
 
-On app start, `AuthNotifier.build()` reads the persisted JWT from `FlutterSecureStorage`. If missing or empty, it immediately resolves `null` (routing to `/login`); otherwise it validates the token by calling `GET /api/auth/me`. A valid response populates `AuthUser` and routes by role (`/home` or `/admin`); any error clears the token and user session caches cleanly and sends the user to `/login`.
+On app start, `AuthNotifier.build()` reads the persisted JWT from `FlutterSecureStorage`. If missing or empty, it immediately resolves `null` (routing to `/login`); otherwise it validates the token by calling `GET /api/auth/me`. A valid response populates `AuthUser` and routes by role (`/home` or `/admin`); non-offline errors (such as `401`) clear the token and user session caches cleanly, while transient offline failures preserve the saved token and offline caches and route to `/login` until connectivity returns.
 
 - **Q1: Why call `/api/auth/me` on startup instead of decoding JWT claims locally?**  
   Calling `/me` fetches fresh user profile fields (`name`, `phone`, `role`), confirms the account still exists, and guarantees expired or revoked tokens fail immediately rather than rendering stale screens first.
@@ -190,7 +190,7 @@ The JWT access token is stored under key `serviflow_jwt_token` using `FlutterSec
   - `frontend/lib/features/services/data/services_repository.dart:27-136`
   - `frontend/lib/features/booking/data/booking_repository.dart:63-82`
 
-After every successful unfiltered `GET /api/services`, `GET /api/services/categories`, `GET /api/services/{id}`, and `GET /api/bookings/my`, raw JSON payloads are persisted into a Hive box (`serviflow_cache`). When a `DioException` maps to `isOffline` (connection error or timeout), `ServicesRepository` filters the cached catalog locally or looks up per-id detail cache (`cached_service_detail_<id>`), returning `CatalogResult(data, fromCache: true)`. Screens display an `OfflineBanner` ("Offline, showing saved data") and explicitly disable mutating actions (`Book now`, `Lock slot`, `Cancel booking`) while preserving read-only browsing.
+After every successful unfiltered `GET /api/services`, `GET /api/services/categories`, `GET /api/services/{id}`, and `GET /api/bookings/my`, raw JSON payloads are persisted into a Hive box (`serviflow_cache`) via safe `_readJson`/`_readMapList`/`_readStringList` helpers that recover to empty defaults if cached JSON is corrupted. When a `DioException` maps to `isOffline` (connection error or timeout), `ServicesRepository` decodes the cached catalog once and filters locally or looks up per-id detail cache (`cached_service_detail_<id>`), returning `CatalogResult(data, fromCache: true)`. Screens display an `OfflineBanner` ("Offline, showing saved data") and explicitly disable mutating actions (`Book now`, `Lock slot`, `Cancel booking`) while preserving read-only browsing.
 
 - **Q1: Why restrict catalog caching to unfiltered responses plus individual opened details?**  
   Caching unfiltered services preserves the complete set for offline search/room filtering, while `saveServiceDetail(id, raw)` guarantees even items opened from search or older bookings load cleanly offline.
@@ -218,7 +218,7 @@ When an authenticated customer (not admin) is active, `MyBookingsNotifier` start
   - `frontend/lib/features/services/presentation/home_screen.dart:51-78, 198-270` (`_onSearchChanged`, overlay)
   - `backend/app/services/service_catalog_service.py:41-74` (`suggest_services`)
 
-Typing in the search bar cancels any pending timer and schedules a 400 ms debounce (`Timer`), preventing a network request per keystroke while updating `setState` immediately for the Clear button. Suggestions come from `GET /api/services/suggestions?q=`, where the backend scores active services into 3 tiers: title prefix match (`rank 0`) > word prefix/substring match (`rank 1`) > category match (`rank 2`), sorted alphabetically and capped at 6. On Flutter, suggestions float in a `CompositedTransformFollower` overlay anchored to the search box (instead of pushing content down), displaying up to 5 saved recent searches when focused and empty.
+Typing in the search bar cancels any pending timer and schedules a 400 ms debounce (`Timer`), preventing a network request per keystroke while updating `setState` immediately for the Clear button. Suggestions come from `GET /api/services/suggestions?q=`, where the backend projects `{title, category, price}` across active services and scores them into 3 tiers: title prefix match (`rank 0`) > word prefix/substring match (`rank 1`) > category match (`rank 2`), sorted alphabetically and capped at 6. On Flutter, suggestions float in a `CompositedTransformFollower` overlay anchored to the search box (instead of pushing content down), displaying up to 5 saved recent searches when focused and empty.
 
 - **Q1: Why rank suggestions in 3 tiers on the backend instead of client-side filtering?**  
   Prefix matches ("Split..." -> "Split AC Foam-Jet Servicing") surface exact intent first even as the service catalog scales beyond what the client currently holds in memory.
@@ -233,7 +233,7 @@ Typing in the search bar cancels any pending timer and schedules a 400 ms deboun
   - `frontend/lib/features/profile/presentation/settings_provider.dart:19-31`
   - `frontend/test/l10n_completeness_test.dart`
 
-All user-facing copy lives in `app_en.arb` and `app_gu.arb` (enforced equal key sets by `l10n_completeness_test.dart`), persisted via `LocaleNotifier` in Hive. Because `Bricolage Grotesque` and `DM Mono` have no Gujarati Unicode glyphs, `AppTheme` wires `GoogleFonts.notoSansGujarati` (400/500/600/700 bundled offline under `assets/google_fonts/` with `allowRuntimeFetching = false`) into `fontFamilyFallback` and raises line height (`>= 1.35`) when `locale == 'gu'` so Gujarati vowel signs and conjuncts never clip vertically.
+All user-facing copy lives in `app_en.arb` and `app_gu.arb` (enforced equal key sets by `l10n_completeness_test.dart`), persisted via `LocaleNotifier` in Hive. Because `Bricolage Grotesque` and `DM Mono` have no Gujarati Unicode glyphs, `AppTheme` caches `GoogleFonts.notoSansGujarati` (400/500/600/700 bundled offline under `assets/google_fonts/` with `allowRuntimeFetching = false`) and mono fallback lists, raising line height (`>= 1.35`) when `locale == 'gu'` so Gujarati vowel signs and conjuncts never clip vertically. Booking status labels share one `localizedBookingStatus()` helper (`core/widgets/state_views.dart`).
 
 - **Q1: Why bundle `.ttf` files in assets with `allowRuntimeFetching = false`?**  
   Runtime Google Fonts fetching fails offline or in restricted exam networks, falling back to generic Android system fonts and breaking typography across screenshots and offline demos.

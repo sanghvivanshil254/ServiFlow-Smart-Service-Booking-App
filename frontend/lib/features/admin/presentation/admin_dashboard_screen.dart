@@ -9,12 +9,12 @@ import 'package:serviflow/core/widgets/jobcard/flip_counter.dart';
 import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/core/widgets/jobcard/tour_provider.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/admin/presentation/admin_providers.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
-import 'package:serviflow/features/booking/presentation/widgets/booking_widgets.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
@@ -287,10 +287,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   if (pendingPreview.isEmpty)
                     SizedBox(
                       height: 220,
-                      child: EmptyStateView(
-                        icon: Icons.event_available_rounded,
-                        message: l10n.emptyBookings,
-                      ),
+                      child: ToolboxEmptyState(message: l10n.emptyBookings),
                     )
                   else
                     for (final b in pendingPreview)
@@ -373,7 +370,7 @@ class _DashboardPendingRow extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               InkStamp(
-                label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
+                label: localizedBookingStatus(booking.status, l10n).toUpperCase(),
                 color: jc.paperObjectStatusColor(booking.status),
                 fontSize: 10,
               ),

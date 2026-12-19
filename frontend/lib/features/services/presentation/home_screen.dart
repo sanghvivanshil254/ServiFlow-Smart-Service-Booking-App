@@ -10,6 +10,8 @@ import 'package:serviflow/core/widgets/jobcard/app_tour_overlay.dart';
 import 'package:serviflow/core/widgets/jobcard/entrance_fade_slide.dart';
 import 'package:serviflow/core/widgets/jobcard/house_room_picker.dart';
 import 'package:serviflow/core/widgets/jobcard/job_tag.dart';
+import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/core/widgets/jobcard/tour_provider.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
@@ -632,13 +634,12 @@ class _ProblemFirstHomeBody extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           servicesAsync.when(
-            loading: () => const SizedBox(height: 240, child: SkeletonListView(count: 3)),
+            loading: () => const SizedBox(height: 240, child: PaperSkeleton(count: 3, height: 104)),
             error: (err, _) => ErrorStateView(message: err.toString(), onRetry: onRetry),
             data: (result) {
               final items = result.data;
               if (items.isEmpty) {
-                return EmptyStateView(
-                  icon: Icons.search_off_rounded,
+                return ToolboxEmptyState(
                   message: searchTerm.isNotEmpty
                       ? l10n.noServicesMatch(searchTerm)
                       : l10n.emptyServices,
@@ -647,29 +648,18 @@ class _ProblemFirstHomeBody extends StatelessWidget {
                 );
               }
               return Column(
-                children: List.generate(items.length, (i) {
-                  final s = items[i];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: EntranceFadeSlide(
-                      delayMs: (i.clamp(0, 6)) * 30,
-                      child: JobTag(
-                        key: i == 0 ? firstCardTourKey : null,
-                        title: s.title,
-                        metaLine:
-                            '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
-                        priceText: Formatters.rupee(s.price),
-                        imageUrl: s.imageUrl,
-                        fallbackIcon: categoryIcon(s.category),
-                        isSelected: selectedIds.contains(s.id),
-                        toggleSemanticLabel: l10n.toggleServiceSelection(s.title),
-                        toggleKey: i == 0 ? firstToggleTourKey : null,
-                        onToggleSelect: () => onToggleService(s),
-                        onTap: () => context.push('/services/${s.id}', extra: s),
-                      ),
-                    ),
-                  );
-                }),
+                children: List.generate(
+                  items.length,
+                  (i) => _buildServiceTag(
+                    context,
+                    items[i],
+                    delayMs: i.clamp(0, 6) * 30,
+                    isSelected: selectedIds.contains(items[i].id),
+                    onToggle: () => onToggleService(items[i]),
+                    cardKey: i == 0 ? firstCardTourKey : null,
+                    toggleKey: i == 0 ? firstToggleTourKey : null,
+                  ),
+                ),
               );
             },
           ),
@@ -737,33 +727,53 @@ class _RoomServicesView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (services.isEmpty)
-            EmptyStateView(icon: room.icon, message: l10n.emptyServices)
+            ToolboxEmptyState(message: l10n.emptyServices)
           else
-            ...List.generate(services.length, (i) {
-              final s = services[i];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: EntranceFadeSlide(
-                  delayMs: (i.clamp(0, 6)) * 30,
-                  child: JobTag(
-                    title: s.title,
-                    metaLine:
-                        '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
-                    priceText: Formatters.rupee(s.price),
-                    imageUrl: s.imageUrl,
-                    fallbackIcon: categoryIcon(s.category),
-                    isSelected: selectedIds.contains(s.id),
-                    toggleSemanticLabel: l10n.toggleServiceSelection(s.title),
-                    onToggleSelect: () => onToggleService(s),
-                    onTap: () => context.push('/services/${s.id}', extra: s),
-                  ),
-                ),
-              );
-            }),
+            ...List.generate(
+              services.length,
+              (i) => _buildServiceTag(
+                context,
+                services[i],
+                delayMs: i.clamp(0, 6) * 30,
+                isSelected: selectedIds.contains(services[i].id),
+                onToggle: () => onToggleService(services[i]),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+Widget _buildServiceTag(
+  BuildContext context,
+  ServiceModel s, {
+  required int delayMs,
+  required bool isSelected,
+  required VoidCallback onToggle,
+  Key? cardKey,
+  Key? toggleKey,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: EntranceFadeSlide(
+      delayMs: delayMs,
+      child: JobTag(
+        key: cardKey,
+        title: s.title,
+        metaLine: '${s.category.toUpperCase()} · ${Formatters.duration(s.durationMins).toUpperCase()}',
+        priceText: Formatters.rupee(s.price),
+        imageUrl: s.imageUrl,
+        fallbackIcon: categoryIcon(s.category),
+        isSelected: isSelected,
+        toggleSemanticLabel: l10n.toggleServiceSelection(s.title),
+        toggleKey: toggleKey,
+        onToggleSelect: onToggle,
+        onTap: () => context.push('/services/${s.id}', extra: s),
+      ),
+    ),
+  );
 }
 
 class _JobBagBar extends StatelessWidget {

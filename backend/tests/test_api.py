@@ -492,3 +492,26 @@ async def test_multi_service_bundle_booking_and_slot_locks(client: httpx.AsyncCl
         },
     )
     assert still_taken.status_code == 409
+
+
+async def test_validation_rejects_whitespace_service_and_bad_object_id(client: httpx.AsyncClient):
+    admin_token = await _login_admin(client)
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    bad_service = await client.post(
+        "/api/admin/services",
+        headers=headers,
+        json={
+            "title": "   ",
+            "category": "Plumbing",
+            "description": "Valid description.",
+            "price": 199,
+            "duration_mins": 30,
+            "image_url": "https://example.com/p.jpg",
+        },
+    )
+    assert bad_service.status_code == 422
+
+    bad_id = await client.get("/api/services/not-an-object-id")
+    assert bad_id.status_code == 400
+    assert bad_id.json()["code"] == "INVALID_ID"

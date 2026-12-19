@@ -64,7 +64,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, __, navigationShell) => _CustomerShell(navigationShell: navigationShell),
+        builder: (_, __, shell) => _NavShell(
+          navigationShell: shell,
+          isAdmin: false,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/home', builder: (_, __) => const HomeScreen())],
@@ -123,7 +126,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       StatefulShellRoute.indexedStack(
-        builder: (_, __, navigationShell) => _AdminShell(navigationShell: navigationShell),
+        builder: (_, __, shell) => _NavShell(
+          navigationShell: shell,
+          isAdmin: true,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/admin', builder: (_, __) => const AdminDashboardScreen())],
@@ -147,58 +153,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class _CustomerShell extends ConsumerWidget {
+class _NavShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
+  final bool isAdmin;
 
-  const _CustomerShell({required this.navigationShell});
+  const _NavShell({required this.navigationShell, required this.isAdmin});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final navKeys = ref.watch(tourNavKeysProvider);
+    final destinations = isAdmin
+        ? [
+            NavigationDestination(
+                icon: const Icon(Icons.dashboard_outlined), label: l10n.navDashboard),
+            NavigationDestination(
+                icon: const Icon(Icons.build_outlined), label: l10n.navServices),
+            NavigationDestination(
+                icon: const Icon(Icons.list_alt_outlined), label: l10n.navAdminJobs),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
+          ]
+        : [
+            NavigationDestination(icon: const Icon(Icons.home_outlined), label: l10n.navHome),
+            NavigationDestination(
+                icon: const Icon(Icons.calendar_month_outlined), label: l10n.navBookings),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
+          ];
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        key: navKeys.customerNavBarKey,
+        key: isAdmin ? navKeys.adminNavBarKey : navKeys.customerNavBarKey,
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (idx) =>
             navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), label: l10n.navHome),
-          NavigationDestination(
-              icon: const Icon(Icons.calendar_month_outlined), label: l10n.navBookings),
-          NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
-        ],
-      ),
-    );
-  }
-}
-
-class _AdminShell extends ConsumerWidget {
-  final StatefulNavigationShell navigationShell;
-
-  const _AdminShell({required this.navigationShell});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final navKeys = ref.watch(tourNavKeysProvider);
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        key: navKeys.adminNavBarKey,
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (idx) =>
-            navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.dashboard_outlined), label: l10n.navDashboard),
-          NavigationDestination(
-              icon: const Icon(Icons.build_outlined), label: l10n.navServices),
-          NavigationDestination(
-              icon: const Icon(Icons.list_alt_outlined), label: l10n.navAdminJobs),
-          NavigationDestination(icon: const Icon(Icons.person_outline), label: l10n.navProfile),
-        ],
+        destinations: destinations,
       ),
     );
   }

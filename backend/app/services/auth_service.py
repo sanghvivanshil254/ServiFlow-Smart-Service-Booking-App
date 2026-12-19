@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 
-from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
@@ -11,10 +10,14 @@ from app.schemas.auth import AuthResponse, LoginRequest, ProfileUpdateRequest, R
 from app.services.serializers import serialize_user
 
 
+def _build_auth_response(user_doc: dict) -> AuthResponse:
+    user_out = serialize_user(user_doc)
+    return AuthResponse(access_token=create_access_token(user_out.id, user_out.role), user=user_out)
+
+
 async def register_user(db: AsyncIOMotorDatabase, payload: RegisterRequest) -> AuthResponse:
     email = payload.email.lower().strip()
-    existing = await db.users.find_one({"email": email})
-    if existing:
+    if await db.users.find_one({"email": email}, {"_id": 1}):
         raise AppError(409, "An account with this email already exists", "EMAIL_EXISTS")
 
     doc = {
@@ -31,9 +34,7 @@ async def register_user(db: AsyncIOMotorDatabase, payload: RegisterRequest) -> A
         raise AppError(409, "An account with this email already exists", "EMAIL_EXISTS") from exc
 
     doc["_id"] = result.inserted_id
-    user_out = serialize_user(doc)
-    token = create_access_token(user_out.id, user_out.role)
-    return AuthResponse(access_token=token, user=user_out)
+    return _build_auth_response(doc)
 
 
 async def login_user(db: AsyncIOMotorDatabase, payload: LoginRequest) -> AuthResponse:
@@ -41,10 +42,7 @@ async def login_user(db: AsyncIOMotorDatabase, payload: LoginRequest) -> AuthRes
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user["password_hash"]):
         raise AppError(401, "Invalid email or password", "INVALID_CREDENTIALS")
-
-    user_out = serialize_user(user)
-    token = create_access_token(user_out.id, user_out.role)
-    return AuthResponse(access_token=token, user=user_out)
+    return _build_auth_response(user)
 
 
 async def update_profile(
@@ -57,7 +55,7 @@ async def update_profile(
         updates["password_hash"] = hash_password(payload.password)
 
     updated = await db.users.find_one_and_update(
-        {"_id": ObjectId(current_user["id"])},
+        {"_id": current_user["_id"]},
         {"$set": updates},
         return_document=ReturnDocument.AFTER,
     )

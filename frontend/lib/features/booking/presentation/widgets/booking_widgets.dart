@@ -108,16 +108,6 @@ class BookingHistoryCard extends StatefulWidget {
     this.onTap,
   });
 
-  static String localizedStatus(String status, AppLocalizations l10n) =>
-      switch (status.toLowerCase()) {
-        'pending' => l10n.statusPending,
-        'approved' => l10n.statusApproved,
-        'completed' => l10n.statusCompleted,
-        'rejected' => l10n.statusRejected,
-        'cancelled' => l10n.statusCancelled,
-        _ => status,
-      };
-
   @override
   State<BookingHistoryCard> createState() => _BookingHistoryCardState();
 }
@@ -216,7 +206,7 @@ class _BookingHistoryCardState extends State<BookingHistoryCard> {
                   ),
                   const SizedBox(width: 8),
                   InkStamp(
-                    label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
+                    label: localizedBookingStatus(booking.status, l10n).toUpperCase(),
                     color: jc.paperObjectStatusColor(booking.status),
                     animate: _animateStamp,
                     fontSize: 10,

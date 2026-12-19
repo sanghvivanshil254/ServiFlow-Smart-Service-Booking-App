@@ -37,10 +37,6 @@ class AppColors {
   static const Color statusCompleted = Color(0xFF2B59C3);
   static const Color statusCancelled = Color(0xFFC8302E);
 
-  // Transitional aliases for screens updated in Stages 3-7
-  static const Color primary = orange;
-  static const Color accent = orange;
-
   static Color forStatus(String status) {
     return switch (status.toLowerCase()) {
       'pending' => statusPending,
@@ -253,17 +249,19 @@ class AppTheme {
   static ThemeData light({Locale? locale}) => _build(Brightness.light, locale: locale);
   static ThemeData dark({Locale? locale}) => _build(Brightness.dark, locale: locale);
 
+  static List<String>? _cachedGuFallback;
+  static final Map<FontWeight, List<String>> _cachedMonoFallbacks = {};
+
   static List<String>? gujaratiFallback(Locale? locale) {
     if (locale?.languageCode != 'gu') return null;
-    final w400 = GoogleFonts.notoSansGujarati(fontWeight: FontWeight.w400).fontFamily;
-    final w500 = GoogleFonts.notoSansGujarati(fontWeight: FontWeight.w500).fontFamily;
-    final w600 = GoogleFonts.notoSansGujarati(fontWeight: FontWeight.w600).fontFamily;
-    final w700 = GoogleFonts.notoSansGujarati(fontWeight: FontWeight.w700).fontFamily;
-    return <String>[
-      if (w400 != null) w400,
-      if (w500 != null) w500,
-      if (w600 != null) w600,
-      if (w700 != null) w700,
+    return _cachedGuFallback ??= <String>[
+      for (final w in const [
+        FontWeight.w400,
+        FontWeight.w500,
+        FontWeight.w600,
+        FontWeight.w700,
+      ])
+        if (GoogleFonts.notoSansGujarati(fontWeight: w).fontFamily case final f?) f,
       'NotoSansGujarati',
     ];
   }
@@ -281,12 +279,17 @@ class AppTheme {
     final isGu = locale?.languageCode == 'gu';
     final clampedWeight =
         fontWeight.value >= FontWeight.w500.value ? FontWeight.w500 : FontWeight.w400;
-    final groteskFallback = GoogleFonts.bricolageGrotesque(fontWeight: clampedWeight).fontFamily;
-    final fallbacks = <String>[
-      ...?gujaratiFallback(locale),
-      if (groteskFallback != null) groteskFallback,
-      'BricolageGrotesque',
-    ];
+    final baseFallbacks = _cachedMonoFallbacks.putIfAbsent(
+      clampedWeight,
+      () {
+        final groteskFallback = GoogleFonts.bricolageGrotesque(fontWeight: clampedWeight).fontFamily;
+        return <String>[
+          if (groteskFallback != null) groteskFallback,
+          'BricolageGrotesque',
+        ];
+      },
+    );
+    final fallbacks = isGu ? <String>[...?gujaratiFallback(locale), ...baseFallbacks] : baseFallbacks;
     return GoogleFonts.dmMono(
       fontSize: fontSize,
       fontWeight: clampedWeight,

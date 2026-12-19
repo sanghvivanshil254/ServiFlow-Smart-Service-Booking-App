@@ -1,6 +1,14 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
+
+
+def _strip_str(value: object) -> object:
+    return value.strip() if isinstance(value, str) else value
+
+
+StrippedStr = Annotated[str, BeforeValidator(_strip_str)]
 
 
 class ServiceOut(BaseModel):
@@ -23,19 +31,19 @@ class ServiceSuggestionOut(BaseModel):
 
 
 class ServiceCreateRequest(BaseModel):
-    title: str = Field(..., min_length=2, max_length=120)
-    category: str = Field(..., min_length=2, max_length=60)
-    description: str = Field(..., min_length=5, max_length=1000)
+    title: StrippedStr = Field(..., min_length=2, max_length=120)
+    category: StrippedStr = Field(..., min_length=2, max_length=60)
+    description: StrippedStr = Field(..., min_length=5, max_length=1000)
     price: float = Field(..., gt=0)
     duration_mins: int = Field(..., gt=0, le=720)
-    image_url: str = Field(..., min_length=1, max_length=500)
+    image_url: StrippedStr = Field(..., min_length=1, max_length=500)
 
 
 class ServiceUpdateRequest(BaseModel):
-    title: str | None = Field(default=None, min_length=2, max_length=120)
-    category: str | None = Field(default=None, min_length=2, max_length=60)
-    description: str | None = Field(default=None, min_length=5, max_length=1000)
+    title: StrippedStr | None = Field(default=None, min_length=2, max_length=120)
+    category: StrippedStr | None = Field(default=None, min_length=2, max_length=60)
+    description: StrippedStr | None = Field(default=None, min_length=5, max_length=1000)
     price: float | None = Field(default=None, gt=0)
     duration_mins: int | None = Field(default=None, gt=0, le=720)
-    image_url: str | None = Field(default=None, min_length=1, max_length=500)
+    image_url: StrippedStr | None = Field(default=None, min_length=1, max_length=500)
     is_active: bool | None = None

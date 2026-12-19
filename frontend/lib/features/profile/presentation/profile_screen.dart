@@ -81,7 +81,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     final initial = user.name.trim().isNotEmpty ? user.name.trim()[0].toUpperCase() : '?';
-    final isAdmin = user.role.toLowerCase() == 'admin';
+    final isAdmin = user.isAdmin;
     final roleLabel = isAdmin ? l10n.roleAdmin : l10n.roleCustomer;
     final badgeCode = '#${formatTicketNumber(user.id)}';
 

@@ -37,7 +37,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000
 ```
 
 ## Implemented Features
-- **Auth & Role Routing:** Register, Login, Logout, Profile edit, JWT persistence (`flutter_secure_storage`), 401 auto-logout, `go_router` customer/admin role guards.
-- **Discovery & Booking:** Category chips, debounced search (`400 ms`), recent + server search suggestions, service detail, 14-day date strip, taken-slot disabled grid, `409 Conflict` auto-refresh, booking history with pending-only cancel.
-- **Admin Module:** Status summary dashboard, Services Manager (add/edit/soft-delete), Bookings Manager (status filter + valid transition actions only).
-- **Bonus Features:** Light/Dark/System theme toggle, English + Gujarati (`en`/`gu`) ARB localization, Hive offline catalog cache with offline banner, and 30-second polling local notifications on booking status updates.
+- **Auth & Role Routing:** Register, Login, Logout, Profile edit, JWT persistence (`flutter_secure_storage`), 401 auto-logout, `go_router` customer/admin role guards with unified `_NavShell`.
+- **Discovery & Booking:** Job Card design system (`HouseRoomPicker`, `JobTag`, `TapeMeasureDateStrip`, `HatchedSlotChip`, `TicketCard`, `PipelineTracker`), category chips, debounced search (`400 ms`), recent + server search suggestions, multi-service Job Bag bundle booking (`/book-bundle`), `409 Conflict` auto-refresh, booking history with pending-only cancel.
+- **Admin Module:** Split-flap `FlipCounter` dashboard, Services Manager (Rate card add/edit/shelf toggle/soft-delete), Bookings Manager (`SwipeDispatchCard` + accessible fallback buttons, status filter + valid transitions only).
+- **Bonus Features:** Day/Night/System theme toggle, English + Gujarati (`en`/`gu`) ARB localization with bundled offline fonts, Hive offline cache (with safe JSON recovery and offline token preservation on cold start), and 30-second polling local notifications on booking status updates.

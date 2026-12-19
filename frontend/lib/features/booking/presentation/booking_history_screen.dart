@@ -6,6 +6,7 @@ import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
 import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
 import 'package:serviflow/core/widgets/jobcard/pipeline_tracker.dart';
 import 'package:serviflow/core/widgets/jobcard/ticket_card.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/booking/data/booking_models.dart';
@@ -112,7 +113,7 @@ class BookingHistoryScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   InkStamp(
-                    label: BookingHistoryCard.localizedStatus(booking.status, l10n).toUpperCase(),
+                    label: localizedBookingStatus(booking.status, l10n).toUpperCase(),
                     color: jc.statusColor(booking.status),
                     fontSize: 11,
                   ),
@@ -192,41 +193,34 @@ class BookingHistoryScreen extends ConsumerWidget {
                   .where((b) => b.status == 'cancelled' || b.status == 'rejected')
                   .toList();
 
+              Future<void> onRefresh() => ref.read(myBookingsProvider.notifier).reload();
+              void onTapBooking(BookingModel b) => _openTrackerSheet(
+                    context,
+                    ref,
+                    b,
+                    isOffline: result.fromCache,
+                  );
+
               return TabBarView(
                 children: [
                   _BookingTabList(
                     bookings: upcoming,
                     isOffline: result.fromCache,
-                    onRefresh: () => ref.read(myBookingsProvider.notifier).reload(),
-                    onTapBooking: (b) => _openTrackerSheet(
-                      context,
-                      ref,
-                      b,
-                      isOffline: result.fromCache,
-                    ),
+                    onRefresh: onRefresh,
+                    onTapBooking: onTapBooking,
                     onCancel: (b) => _confirmCancel(context, ref, b),
                   ),
                   _BookingTabList(
                     bookings: completed,
                     isOffline: result.fromCache,
-                    onRefresh: () => ref.read(myBookingsProvider.notifier).reload(),
-                    onTapBooking: (b) => _openTrackerSheet(
-                      context,
-                      ref,
-                      b,
-                      isOffline: result.fromCache,
-                    ),
+                    onRefresh: onRefresh,
+                    onTapBooking: onTapBooking,
                   ),
                   _BookingTabList(
                     bookings: cancelled,
                     isOffline: result.fromCache,
-                    onRefresh: () => ref.read(myBookingsProvider.notifier).reload(),
-                    onTapBooking: (b) => _openTrackerSheet(
-                      context,
-                      ref,
-                      b,
-                      isOffline: result.fromCache,
-                    ),
+                    onRefresh: onRefresh,
+                    onTapBooking: onTapBooking,
                   ),
                 ],
               );
@@ -264,10 +258,7 @@ class _BookingTabList extends StatelessWidget {
             if (isOffline) const Padding(padding: EdgeInsets.all(16), child: OfflineBanner()),
             SizedBox(
               height: 360,
-              child: EmptyStateView(
-                icon: Icons.event_note_rounded,
-                message: l10n.emptyBookings,
-              ),
+              child: ToolboxEmptyState(message: l10n.emptyBookings),
             ),
           ],
         ),

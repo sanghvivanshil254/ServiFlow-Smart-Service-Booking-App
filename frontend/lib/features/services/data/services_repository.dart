@@ -47,17 +47,19 @@ class ServicesRepository {
     } catch (e) {
       final err = unwrapDioError(e);
       if (err.isOffline) {
-        final cached = _cache.getCachedServices().map(ServiceModel.fromJson).where((s) {
-          final matchesCat = cleanCat.isEmpty || s.category.toLowerCase() == cleanCat.toLowerCase();
+        final rawCached = _cache.getCachedServices();
+        if (rawCached.isNotEmpty) {
           final q = cleanSearch.toLowerCase();
-          final matchesSearch = q.isEmpty ||
-              s.title.toLowerCase().contains(q) ||
-              s.category.toLowerCase().contains(q) ||
-              s.description.toLowerCase().contains(q);
-          return matchesCat && matchesSearch;
-        }).toList();
-        if (cached.isNotEmpty || _cache.getCachedServices().isNotEmpty) {
-          return CatalogResult(cached, fromCache: true);
+          final cat = cleanCat.toLowerCase();
+          final filtered = rawCached.map(ServiceModel.fromJson).where((s) {
+            final matchesCat = cat.isEmpty || s.category.toLowerCase() == cat;
+            final matchesSearch = q.isEmpty ||
+                s.title.toLowerCase().contains(q) ||
+                s.category.toLowerCase().contains(q) ||
+                s.description.toLowerCase().contains(q);
+            return matchesCat && matchesSearch;
+          }).toList();
+          return CatalogResult(filtered, fromCache: true);
         }
       }
       throw err;

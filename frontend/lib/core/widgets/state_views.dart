@@ -1,18 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
-import 'package:serviflow/core/widgets/jobcard/ink_stamp.dart';
-import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
-import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
-class StatusBadge extends StatelessWidget {
-  final String status;
-
-  const StatusBadge({super.key, required this.status});
-
-  String _localizedLabel(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return switch (status.toLowerCase()) {
+String localizedBookingStatus(String status, AppLocalizations l10n) =>
+    switch (status.toLowerCase()) {
       'pending' => l10n.statusPending,
       'approved' => l10n.statusApproved,
       'completed' => l10n.statusCompleted,
@@ -20,19 +11,6 @@ class StatusBadge extends StatelessWidget {
       'cancelled' => l10n.statusCancelled,
       _ => status,
     };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.jobColors.statusColor(status);
-    return InkStamp(
-      label: _localizedLabel(context),
-      color: color,
-      fontSize: 10.5,
-      angle: -0.05,
-    );
-  }
-}
 
 class OfflineBanner extends StatelessWidget {
   const OfflineBanner({super.key});
@@ -65,30 +43,6 @@ class OfflineBanner extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class EmptyStateView extends StatelessWidget {
-  final IconData icon;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  const EmptyStateView({
-    super.key,
-    required this.icon,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolboxEmptyState(
-      message: message,
-      actionLabel: actionLabel,
-      onAction: onAction,
     );
   }
 }
@@ -135,18 +89,6 @@ class ErrorStateView extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class SkeletonListView extends StatelessWidget {
-  final int count;
-  final double height;
-
-  const SkeletonListView({super.key, this.count = 5, this.height = 104});
-
-  @override
-  Widget build(BuildContext context) {
-    return PaperSkeleton(count: count, height: height);
   }
 }
 

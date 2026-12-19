@@ -1,8 +1,8 @@
 import re
 
-from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
+from app.core.deps import parse_object_id
 from app.core.errors import AppError
 from app.schemas.services import ServiceOut, ServiceSuggestionOut
 from app.services.serializers import serialize_service
@@ -43,7 +43,10 @@ async def suggest_services(db: AsyncIOMotorDatabase, q: str) -> list[ServiceSugg
     if not term:
         return []
 
-    docs = await db.services.find({"is_active": True}).to_list(length=200)
+    docs = await db.services.find(
+        {"is_active": True},
+        {"title": 1, "category": 1, "price": 1},
+    ).to_list(length=200)
     ranked: list[tuple[int, str, dict]] = []
 
     for doc in docs:
@@ -75,10 +78,8 @@ async def suggest_services(db: AsyncIOMotorDatabase, q: str) -> list[ServiceSugg
 
 
 async def get_service_by_id(db: AsyncIOMotorDatabase, service_id: str) -> ServiceOut:
-    if not ObjectId.is_valid(service_id):
-        raise AppError(400, "Invalid service ID", "INVALID_ID")
-
-    doc = await db.services.find_one({"_id": ObjectId(service_id), "is_active": True})
+    service_oid = parse_object_id(service_id, "service ID")
+    doc = await db.services.find_one({"_id": service_oid, "is_active": True})
     if not doc:
         raise AppError(404, "Service not found", "SERVICE_NOT_FOUND")
     return serialize_service(doc)

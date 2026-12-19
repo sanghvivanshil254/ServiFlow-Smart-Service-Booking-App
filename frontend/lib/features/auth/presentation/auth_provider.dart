@@ -23,18 +23,25 @@ class AuthNotifier extends AsyncNotifier<AuthUser?> {
     }
     try {
       return await ref.read(authRepositoryProvider).me();
-    } catch (_) {
-      await storage.clearToken();
-      await ref.read(localCacheProvider).clearUserSessionCaches();
+    } catch (e) {
+      // Keep token and offline caches on transient network failures.
+      if (!unwrapDioError(e).isOffline) {
+        await storage.clearToken();
+        await ref.read(localCacheProvider).clearUserSessionCaches();
+      }
       return null;
     }
   }
 
-  Future<void> login({required String email, required String password}) async {
-    final repo = ref.read(authRepositoryProvider);
-    final session = await repo.login(email: email, password: password);
+  Future<void> _persistSession(AuthSession session) async {
     await ref.read(secureStorageProvider).saveToken(session.accessToken);
     state = AsyncData(session.user);
+  }
+
+  Future<void> login({required String email, required String password}) async {
+    await _persistSession(
+      await ref.read(authRepositoryProvider).login(email: email, password: password),
+    );
   }
 
   Future<void> register({
@@ -43,15 +50,14 @@ class AuthNotifier extends AsyncNotifier<AuthUser?> {
     required String phone,
     required String password,
   }) async {
-    final repo = ref.read(authRepositoryProvider);
-    final session = await repo.register(
-      name: name,
-      email: email,
-      phone: phone,
-      password: password,
+    await _persistSession(
+      await ref.read(authRepositoryProvider).register(
+            name: name,
+            email: email,
+            phone: phone,
+            password: password,
+          ),
     );
-    await ref.read(secureStorageProvider).saveToken(session.accessToken);
-    state = AsyncData(session.user);
   }
 
   Future<void> updateProfile({

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
+import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
 import 'package:serviflow/core/widgets/jobcard/price_sticker.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
@@ -34,7 +35,7 @@ class ServiceDetailScreen extends ConsumerWidget {
         appBar: AppBar(),
         body: WorkLampBackground(
           child: detailAsync.when(
-            loading: () => const SkeletonListView(count: 3),
+            loading: () => const PaperSkeleton(count: 3, height: 104),
             error: (err, _) => ErrorStateView(
               message: err.toString(),
               onRetry: () => ref.invalidate(serviceDetailProvider(serviceId)),

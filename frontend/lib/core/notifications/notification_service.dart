@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serviflow/core/storage/local_cache_service.dart';
+import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/l10n/app_localizations.dart';
 
 final notificationServiceProvider = Provider<NotificationService>(
@@ -38,14 +39,7 @@ class NotificationService {
     final rawCode = (localeCode ?? _cache.getLocaleCode()).toLowerCase();
     final safeCode = rawCode == 'gu' ? 'gu' : 'en';
     final l10n = await AppLocalizations.delegate.load(Locale(safeCode));
-    final localizedStatus = switch (newStatus.toLowerCase()) {
-      'pending' => l10n.statusPending,
-      'approved' => l10n.statusApproved,
-      'completed' => l10n.statusCompleted,
-      'rejected' => l10n.statusRejected,
-      'cancelled' => l10n.statusCancelled,
-      _ => newStatus,
-    };
+    final localizedStatus = localizedBookingStatus(newStatus, l10n);
     return (
       title: l10n.notificationBookingStatusTitle(localizedStatus),
       body: l10n.notificationBookingStatusBody(serviceTitle, localizedStatus),

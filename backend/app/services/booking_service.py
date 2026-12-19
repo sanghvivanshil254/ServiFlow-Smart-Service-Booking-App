@@ -6,6 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from app.core.deps import parse_object_id
 from app.core.errors import AppError
 from app.schemas.bookings import (
     BookingBatchCreateRequest,
@@ -29,6 +30,7 @@ TIME_SLOTS: tuple[str, ...] = (
     "05:00 PM",
     "06:00 PM",
 )
+SLOT_TIMES = {slot: datetime.strptime(slot, "%I:%M %p").time() for slot in TIME_SLOTS}
 
 ACTIVE_SLOT_STATUSES = ("pending", "approved")
 
@@ -45,9 +47,7 @@ def _is_slot_in_past(booking_day: date, time_slot: str, now_ist: datetime) -> bo
         return True
     if booking_day > now_ist.date():
         return False
-    slot_time = datetime.strptime(time_slot, "%I:%M %p").time()
-    slot_dt = datetime.combine(booking_day, slot_time, tzinfo=IST)
-    return slot_dt <= now_ist
+    return datetime.combine(booking_day, SLOT_TIMES[time_slot], tzinfo=IST) <= now_ist
 
 
 async def hydrate_bookings(
@@ -90,9 +90,7 @@ async def _validate_active_services(
 
     service_oids: list[ObjectId] = []
     for sid in raw_service_ids:
-        if not ObjectId.is_valid(sid):
-            raise AppError(400, "Invalid service ID", "INVALID_ID")
-        oid = ObjectId(sid)
+        oid = parse_object_id(sid, "service ID")
         if oid not in service_oids:
             service_oids.append(oid)
 
@@ -166,7 +164,7 @@ async def _insert_bookings_for_services(
     )
 
     now_utc = datetime.now(timezone.utc)
-    user_oid = ObjectId(current_user["id"])
+    user_oid = current_user["_id"]
     created_docs: list[tuple[dict, dict]] = []
     inserted_ids: list[ObjectId] = []
 
@@ -189,14 +187,16 @@ async def _insert_bookings_for_services(
             doc["_id"] = res.inserted_id
             inserted_ids.append(res.inserted_id)
             created_docs.append((doc, svc))
-    except DuplicateKeyError as exc:
+    except Exception as exc:
         if inserted_ids:
             await db.bookings.delete_many({"_id": {"$in": inserted_ids}})
-        raise AppError(
-            409,
-            "That slot is already booked. Please choose another.",
-            "SLOT_ALREADY_BOOKED",
-        ) from exc
+        if isinstance(exc, DuplicateKeyError):
+            raise AppError(
+                409,
+                "That slot is already booked. Please choose another.",
+                "SLOT_ALREADY_BOOKED",
+            ) from exc
+        raise
 
     return [serialize_booking(doc, service_doc=svc) for doc, svc in created_docs]
 
@@ -235,7 +235,7 @@ async def create_batch_bookings(
 
 
 async def list_my_bookings(db: AsyncIOMotorDatabase, current_user: dict) -> list[BookingOut]:
-    cursor = db.bookings.find({"user_id": ObjectId(current_user["id"])}).sort("created_at", -1)
+    cursor = db.bookings.find({"user_id": current_user["_id"]}).sort("created_at", -1)
     docs = await cursor.to_list(length=200)
     return await hydrate_bookings(db, docs, include_customer=False)
 
@@ -245,15 +245,12 @@ async def cancel_my_booking(
     current_user: dict,
     booking_id: str,
 ) -> BookingOut:
-    if not ObjectId.is_valid(booking_id):
-        raise AppError(400, "Invalid booking ID", "INVALID_ID")
-
-    booking_oid = ObjectId(booking_id)
+    booking_oid = parse_object_id(booking_id, "booking ID")
     booking = await db.bookings.find_one({"_id": booking_oid})
     if not booking:
         raise AppError(404, "Booking not found", "BOOKING_NOT_FOUND")
 
-    if str(booking["user_id"]) != current_user["id"]:
+    if booking["user_id"] != current_user["_id"]:
         raise AppError(403, "You can only cancel your own bookings", "FORBIDDEN")
 
     if booking["status"] != "pending":
@@ -262,7 +259,7 @@ async def cancel_my_booking(
     updated = await db.bookings.find_one_and_update(
         {
             "_id": booking_oid,
-            "user_id": ObjectId(current_user["id"]),
+            "user_id": current_user["_id"],
             "status": "pending",
         },
         {

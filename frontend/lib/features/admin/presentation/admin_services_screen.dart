@@ -5,6 +5,7 @@ import 'package:serviflow/core/theme/app_theme.dart';
 import 'package:serviflow/core/utils/formatters.dart';
 import 'package:serviflow/core/utils/validators.dart';
 import 'package:serviflow/core/widgets/jobcard/paper_skeleton.dart';
+import 'package:serviflow/core/widgets/jobcard/toolbox_empty_state.dart';
 import 'package:serviflow/core/widgets/jobcard/work_lamp_background.dart';
 import 'package:serviflow/core/widgets/state_views.dart';
 import 'package:serviflow/features/admin/data/admin_repository.dart';
@@ -24,6 +25,12 @@ class _AdminServicesScreenState extends ConsumerState<AdminServicesScreen> {
   final Map<String, bool> _optimisticActive = {};
   final Set<String> _togglingIds = {};
 
+  void _invalidateCatalog() {
+    ref.invalidate(adminServicesProvider);
+    ref.invalidate(servicesListProvider);
+    ref.invalidate(categoriesProvider);
+  }
+
   Future<void> _openForm(ServiceModel? existing) async {
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -31,11 +38,7 @@ class _AdminServicesScreenState extends ConsumerState<AdminServicesScreen> {
       useSafeArea: true,
       builder: (_) => _ServiceFormSheet(existing: existing),
     );
-    if (saved == true) {
-      ref.invalidate(adminServicesProvider);
-      ref.invalidate(servicesListProvider);
-      ref.invalidate(categoriesProvider);
-    }
+    if (saved == true) _invalidateCatalog();
   }
 
   Future<void> _toggleShelf(ServiceModel service, bool nextActive) async {
@@ -56,9 +59,7 @@ class _AdminServicesScreenState extends ConsumerState<AdminServicesScreen> {
             isActive: nextActive,
           );
       _optimisticActive.remove(service.id);
-      ref.invalidate(adminServicesProvider);
-      ref.invalidate(servicesListProvider);
-      ref.invalidate(categoriesProvider);
+      _invalidateCatalog();
     } catch (e) {
       if (mounted) {
         setState(() => _optimisticActive.remove(service.id));
@@ -98,9 +99,7 @@ class _AdminServicesScreenState extends ConsumerState<AdminServicesScreen> {
     if (confirmed != true) return;
     try {
       await ref.read(adminRepositoryProvider).softDeleteService(service.id);
-      ref.invalidate(adminServicesProvider);
-      ref.invalidate(servicesListProvider);
-      ref.invalidate(categoriesProvider);
+      _invalidateCatalog();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -134,10 +133,7 @@ class _AdminServicesScreenState extends ConsumerState<AdminServicesScreen> {
           ),
           data: (services) {
             if (services.isEmpty) {
-              return EmptyStateView(
-                icon: Icons.home_repair_service_outlined,
-                message: l10n.emptyServices,
-              );
+              return ToolboxEmptyState(message: l10n.emptyServices);
             }
             return RefreshIndicator(
               onRefresh: () async {
