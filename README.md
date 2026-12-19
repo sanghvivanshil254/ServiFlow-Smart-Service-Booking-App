@@ -111,11 +111,9 @@ Output APK: `frontend/build/app/outputs/flutter-apk/app-release.apk`
 
 ## Demo Credentials
 
-| Role | Email | Password | Notes |
-|---|---|---|---|
-| **Admin** | `admin@serviflow.com` | `Admin@123` | Full Dispatch Board, Rate card, Bookings access |
-| **Customer 1** | `user@serviflow.com` | `User@123` | Has 5 seeded bookings (`pending`, `approved`, `completed`, `rejected`, `cancelled`) |
-| **Customer 2** | `user2@serviflow.com` | `User2@123` | Clean account for testing taken slots / `409 Conflict` |
+- **Admin:** `admin@serviflow.com` / `Admin@123` — Full Dispatch Board, Rate card, Bookings access
+- **Customer 1:** `user@serviflow.com` / `User@123` — 5 seeded bookings (`pending`, `approved`, `completed`, `rejected`, `cancelled`)
+- **Customer 2:** `user2@serviflow.com` / `User2@123` — Clean account for testing taken slots / `409 Conflict`
 
 ---
 
@@ -133,16 +131,24 @@ Sign in or create a new customer account with inline validation (email format, 1
 #### 2. Home, Search Suggestions & Room Picker
 Browse by **trade chips**, type into the 400ms debounced search bar for ranked suggestions, or tap a room on the interactive **2.5D House Room Picker** (`Kitchen`, `Bathroom`, `Living room`, `Bedroom`).
 
-| Home (Day Shift) | Search Suggestions | Room View | Home (Night Shift) |
-|---|---|---|---|
-| ![Home Day](./screenshots/08_home_day.png) | ![Search Suggestions](./screenshots/09_search_suggestions_day.png) | ![Room View](./screenshots/08_room_view_day.png) | ![Home Night](./screenshots/08_home_night.png) |
+| Home (Day Shift) | Search Suggestions |
+|---|---|
+| ![Home Day](./screenshots/08_home_day.png) | ![Search Suggestions](./screenshots/09_search_suggestions_day.png) |
+
+| Room View | Home (Night Shift) |
+|---|---|
+| ![Room View](./screenshots/08_room_view_day.png) | ![Home Night](./screenshots/08_home_night.png) |
 
 #### 3. Service Detail & Slot Selection
 Inspect service details, pricing, and duration, then pick a date on the 14-day **Tape Measure Date Strip** and an available hourly slot (`09:00 AM`–`06:00 PM` IST). Taken slots show a hatched `BOOKED` stamp; concurrent double-booking triggers `409 Conflict` + shake + refresh.
 
-| Service Detail (Day) | Booking Slots (Day) | Booked / Disabled Slots | 409 Conflict Handling |
-|---|---|---|---|
-| ![Service Detail Day](./screenshots/04_service_detail_day.png) | ![Booking Slots Day](./screenshots/04_booking_slots_day.png) | ![Slots Booked](./screenshots/09_slots_booked_day.png) | ![Slot Taken 409](./screenshots/04_slot_taken_409.png) |
+| Service Detail (Day) | Booking Slots (Day) |
+|---|---|
+| ![Service Detail Day](./screenshots/04_service_detail_day.png) | ![Booking Slots Day](./screenshots/04_booking_slots_day.png) |
+
+| Booked / Disabled Slots | 409 Conflict Handling |
+|---|---|
+| ![Slots Booked](./screenshots/09_slots_booked_day.png) | ![Slot Taken 409](./screenshots/04_slot_taken_409.png) |
 
 #### 4. Job Card Ticket Confirmation
 After confirming, the app renders a tear-off **Job Card** ticket with deterministic barcode and animated status stamp.
@@ -154,9 +160,13 @@ After confirming, the app renders a tear-off **Job Card** ticket with determinis
 #### 5. Booking History & Pipeline Tracker
 Track bookings across **Upcoming**, **Completed**, and **Cancelled** tabs. Tap any card to open the **Pipeline Tracker** bottom sheet showing exact lifecycle progress.
 
-| Upcoming History (Day) | Cancelled History (Night) | Tracker: Pending (Night) | Tracker: Approved (Day) |
-|---|---|---|---|
-| ![History Upcoming](./screenshots/05_history_upcoming_day.png) | ![History Cancelled](./screenshots/05_history_cancelled_night.png) | ![Tracker Pending](./screenshots/05_tracker_pending_night.png) | ![Tracker Approved](./screenshots/05_tracker_approved_day.png) |
+| Upcoming History (Day) | Cancelled History (Night) |
+|---|---|
+| ![History Upcoming](./screenshots/05_history_upcoming_day.png) | ![History Cancelled](./screenshots/05_history_cancelled_night.png) |
+
+| Tracker: Pending (Night) | Tracker: Approved (Day) |
+|---|---|
+| ![Tracker Pending](./screenshots/05_tracker_pending_night.png) | ![Tracker Approved](./screenshots/05_tracker_approved_day.png) |
 
 #### 6. Cancel Pending Booking & Slot Freed
 Only `pending` bookings can be cancelled. Cancelling unsets `slot_key` in MongoDB and immediately frees the slot for other customers.
@@ -168,9 +178,13 @@ Only `pending` bookings can be cancelled. Cancelling unsets `slot_key` in MongoD
 #### 7. Profile, Theme, Language & Offline Mode
 Edit your profile/password, toggle **Auto / Day shift / Night shift**, switch between **English** and **Gujarati**, or browse cached data read-only when offline.
 
-| Profile (Day) | Profile (Night) | Profile (Gujarati) | Offline Banner (GU Night) |
-|---|---|---|---|
-| ![Profile Day](./screenshots/06_profile_day.png) | ![Profile Night](./screenshots/06_profile_night.png) | ![Profile GU](./screenshots/06_profile_gu.png) | ![Offline Banner](./screenshots/09_offline_banner_gu_night.png) |
+| Profile (Day) | Profile (Night) |
+|---|---|
+| ![Profile Day](./screenshots/06_profile_day.png) | ![Profile Night](./screenshots/06_profile_night.png) |
+
+| Profile (Gujarati) | Offline Banner (GU Night) |
+|---|---|
+| ![Profile GU](./screenshots/06_profile_gu.png) | ![Offline Banner](./screenshots/09_offline_banner_gu_night.png) |
 
 ---
 
@@ -179,16 +193,24 @@ Edit your profile/password, toggle **Auto / Day shift / Night shift**, switch be
 #### 1. Dispatch Board & Booking Approval
 Admins log in to a role-guarded **Dispatch Board** with tappable `FlipCounter` tiles. Tap a status tile to filter bookings, then **swipe right/left** (or use accessible fallback buttons) to Approve, Complete, or Reject.
 
-| Dispatch Board (Day) | Dispatch Board (Night) | Swipe Mid-Drag (Night) | Admin Approved (Day) |
-|---|---|---|---|
-| ![Admin Board Day](./screenshots/07_admin_board_day.png) | ![Admin Board Night](./screenshots/07_admin_board_night.png) | ![Swipe Mid-Drag](./screenshots/07_swipe_mid_drag_night.png) | ![Admin Approved](./screenshots/09_admin_approved_day.png) |
+| Dispatch Board (Day) | Dispatch Board (Night) |
+|---|---|
+| ![Admin Board Day](./screenshots/07_admin_board_day.png) | ![Admin Board Night](./screenshots/07_admin_board_night.png) |
+
+| Swipe Mid-Drag (Night) | Admin Approved (Day) |
+|---|---|
+| ![Swipe Mid-Drag](./screenshots/07_swipe_mid_drag_night.png) | ![Admin Approved](./screenshots/09_admin_approved_day.png) |
 
 #### 2. Rate Card (Service Management)
 Add, edit, toggle `ON SHELF` / `OFF SHELF`, or soft-delete services without breaking historical booking records.
 
-| Rate Card (Day) | Rate Card (Night) | Add Service Sheet | Bookings (Gujarati) |
-|---|---|---|---|
-| ![Rate Card Day](./screenshots/07_rate_card_day.png) | ![Rate Card Night](./screenshots/07_rate_card_night.png) | ![Add Service Sheet](./screenshots/07_add_service_sheet_day.png) | ![Admin Bookings GU](./screenshots/07_admin_bookings_gu.png) |
+| Rate Card (Day) | Rate Card (Night) |
+|---|---|
+| ![Rate Card Day](./screenshots/07_rate_card_day.png) | ![Rate Card Night](./screenshots/07_rate_card_night.png) |
+
+| Add Service Sheet | Bookings (Gujarati) |
+|---|---|
+| ![Add Service Sheet](./screenshots/07_add_service_sheet_day.png) | ![Admin Bookings GU](./screenshots/07_admin_bookings_gu.png) |
 
 ---
 
